@@ -264,6 +264,42 @@ abstract class AppLocalizations {
   /// **'Manage services'**
   String get serviceManage;
 
+  /// No description provided for @serviceAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add service'**
+  String get serviceAdd;
+
+  /// No description provided for @serviceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit service'**
+  String get serviceEdit;
+
+  /// No description provided for @serviceIgnoreSsl.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore SSL errors'**
+  String get serviceIgnoreSsl;
+
+  /// No description provided for @serviceScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Response script'**
+  String get serviceScript;
+
+  /// No description provided for @serviceScriptDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default (HTTP status)'**
+  String get serviceScriptDefault;
+
+  /// No description provided for @serviceScriptCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom JS'**
+  String get serviceScriptCustom;
+
   /// No description provided for @serviceCheckAll.
   ///
   /// In en, this message translates to:

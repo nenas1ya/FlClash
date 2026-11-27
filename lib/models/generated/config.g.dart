@@ -6,6 +6,24 @@ part of '../config.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+_CustomService _$CustomServiceFromJson(Map<String, dynamic> json) =>
+    _CustomService(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      url: json['url'] as String,
+      insecure: json['insecure'] as bool? ?? false,
+      script: json['script'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$CustomServiceToJson(_CustomService instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'url': instance.url,
+      'insecure': instance.insecure,
+      'script': instance.script,
+    };
+
 _Filter _$FilterFromJson(Map<String, dynamic> json) =>
     _Filter(label: json['label'] as String, regex: json['regex'] as String);
 
@@ -60,6 +78,11 @@ _AppSettingProps _$AppSettingPropsFromJson(
           ?.map((e) => e as String)
           .toList() ??
       defaultUserAgents,
+  customServices:
+      (json['customServices'] as List<dynamic>?)
+          ?.map((e) => CustomService.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
   filters:
       (json['filters'] as List<dynamic>?)
           ?.map((e) => Filter.fromJson(e as Map<String, dynamic>))
@@ -120,6 +143,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'monochromeTrayIcon': instance.monochromeTrayIcon,
       'checkCertificate': instance.checkCertificate,
       'userAgents': instance.userAgents,
+      'customServices': instance.customServices,
       'filters': instance.filters,
       'hideIp': instance.hideIp,
       'editorLineWrap': instance.editorLineWrap,

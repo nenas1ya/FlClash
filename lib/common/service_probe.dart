@@ -1,7 +1,10 @@
 import 'dart:convert';
 
 import 'package:fl_clash/common/constant.dart';
+import 'package:fl_clash/common/javascript.dart';
+import 'package:fl_clash/common/print.dart';
 import 'package:fl_clash/core/controller.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/foundation.dart';
 
@@ -70,6 +73,74 @@ List<ServiceTarget> orderServiceTargets(List<String> order) {
     for (final id in order) ?ServiceTarget.byId(id),
     ...ServiceTarget.values,
   }.toList();
+}
+
+sealed class ServiceEntry {
+  const ServiceEntry();
+
+  String get id;
+  String get label;
+  String? get icon;
+}
+
+final class BuiltinServiceEntry extends ServiceEntry {
+  const BuiltinServiceEntry(this.target);
+
+  final ServiceTarget target;
+
+  @override
+  String get id => target.id;
+
+  @override
+  String get label => target.label;
+
+  @override
+  String? get icon => target.icon;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BuiltinServiceEntry && other.target == target;
+
+  @override
+  int get hashCode => target.hashCode;
+}
+
+final class CustomServiceEntry extends ServiceEntry {
+  const CustomServiceEntry(this.service);
+
+  final CustomService service;
+
+  @override
+  String get id => service.id;
+
+  @override
+  String get label => service.name;
+
+  @override
+  String? get icon => null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CustomServiceEntry && other.service == service;
+
+  @override
+  int get hashCode => service.hashCode;
+}
+
+extension ServiceTargetEntryExt on ServiceTarget {
+  BuiltinServiceEntry get entry => BuiltinServiceEntry(this);
+}
+
+List<ServiceEntry> orderServiceEntries(
+  List<String> order, [
+  List<CustomService> custom = const [],
+]) {
+  final all = <ServiceEntry>[
+    for (final target in ServiceTarget.values) BuiltinServiceEntry(target),
+    for (final service in custom) CustomServiceEntry(service),
+  ];
+  final byId = {for (final entry in all) entry.id: entry};
+  return {for (final id in order) ?byId[id], ...all}.toList();
 }
 
 class ServiceCheck {
@@ -156,17 +227,162 @@ Future<Map<ServiceTarget, ServiceCheck>> checkServices(
   List<ServiceTarget> targets = const [],
   Duration timeout = probeTimeoutDuration,
 }) async {
+  final checks = await checkServiceEntries(
+    core,
+    proxyName: proxyName,
+    targets: [for (final target in targets) BuiltinServiceEntry(target)],
+    timeout: timeout,
+  );
+  return {
+    for (final MapEntry(:key, :value) in checks.entries)
+      if (key is BuiltinServiceEntry) key.target: value,
+  };
+}
+
+Future<Map<ServiceEntry, ServiceCheck>> checkServiceEntries(
+  CoreController core, {
+  String proxyName = '',
+  List<ServiceEntry> targets = const [],
+  Duration timeout = probeTimeoutDuration,
+}) async {
+  final custom = <CustomServiceParams>[];
+  final byId = <String, ServiceEntry>{};
+  for (final target in targets) {
+    byId[target.id] = target;
+    if (target case CustomServiceEntry(:final service)) {
+      custom.add(
+        CustomServiceParams(
+          name: service.id,
+          url: service.url,
+          insecure: service.insecure,
+          withBody: service.script.trim().isNotEmpty,
+        ),
+      );
+    }
+  }
   final items = await core.serviceCheck(
     ServiceCheckParams(
       proxyName: proxyName,
       names: targets.map((target) => target.id).toList(),
+      custom: custom,
       timeout: timeout.inMilliseconds,
     ),
   );
-  return {
-    for (final item in items)
-      ?ServiceTarget.byId(item.name): ServiceCheck.of(item),
-  };
+  final checks = <ServiceEntry, ServiceCheck>{};
+  for (final item in items) {
+    final target = byId[item.name] ?? ServiceTarget.byId(item.name)?.entry;
+    if (target == null) continue;
+    if (target case CustomServiceEntry(:final service)
+        when service.script.trim().isNotEmpty &&
+            item.status.isEmpty &&
+            item.response != null) {
+      checks[target] = await evaluateCustomServiceScript(
+        service.script,
+        item,
+        item.response!,
+      );
+      continue;
+    }
+    checks[target] = ServiceCheck.of(item);
+  }
+  return checks;
+}
+
+Future<ServiceCheck> evaluateCustomServiceScript(
+  String script,
+  ServiceCheckItem item,
+  CustomProbeResponse response,
+) async {
+  final payload = jsonEncode({
+    'statusCode': response.statusCode,
+    'url': response.url,
+    'headers': response.headers,
+    'body': response.body,
+    'delay': item.delay,
+  });
+  try {
+    final raw = await evaluateScriptPayload(script: script, payload: payload);
+    final parsed = parseCustomServiceScriptOutput(raw, response.statusCode);
+    return ServiceCheck(
+      parsed.status,
+      delay: item.delay > 0 ? item.delay : null,
+      chains: item.chains,
+      region: parsed.region,
+      ip: parsed.ip,
+      checkedAt: item.checkedAt > 0
+          ? DateTime.fromMillisecondsSinceEpoch(item.checkedAt)
+          : null,
+      coreEpoch: item.coreEpoch,
+      routeVersion: item.routeVersion,
+      hits: item.hits,
+    );
+  } catch (error) {
+    commonPrint.log(
+      'custom service script failed: $error',
+      logLevel: LogLevel.warning,
+    );
+    return ServiceCheck(
+      ServiceProbeStatus.failed,
+      delay: item.delay > 0 ? item.delay : null,
+      chains: item.chains,
+      checkedAt: item.checkedAt > 0
+          ? DateTime.fromMillisecondsSinceEpoch(item.checkedAt)
+          : null,
+      coreEpoch: item.coreEpoch,
+      routeVersion: item.routeVersion,
+      hits: item.hits,
+    );
+  }
+}
+
+({ServiceProbeStatus status, String? region, String? ip})
+parseCustomServiceScriptOutput(String raw, int statusCode) {
+  final decoded = jsonDecode(raw);
+  if (decoded is String) {
+    return (
+      status: ServiceProbeStatus.byId(decoded.trim()),
+      region: null,
+      ip: null,
+    );
+  }
+  if (decoded is bool) {
+    return (
+      status: decoded
+          ? ServiceProbeStatus.available
+          : ServiceProbeStatus.unavailable,
+      region: null,
+      ip: null,
+    );
+  }
+  if (decoded is Map) {
+    if (decoded.containsKey('statusCode') && !decoded.containsKey('status')) {
+      return (status: _statusFromHttpCode(statusCode), region: null, ip: null);
+    }
+    final statusRaw = decoded['status'];
+    final status = switch (statusRaw) {
+      String value => ServiceProbeStatus.byId(value.trim()),
+      bool value =>
+        value ? ServiceProbeStatus.available : ServiceProbeStatus.unavailable,
+      null => _statusFromHttpCode(statusCode),
+      _ => ServiceProbeStatus.failed,
+    };
+    final regionRaw = decoded['region'];
+    final region = regionRaw is String && regionRaw.trim().isNotEmpty
+        ? regionRaw.trim().toUpperCase()
+        : null;
+    final ipRaw = decoded['ip'];
+    final ip = ipRaw is String && ipRaw.trim().isNotEmpty ? ipRaw.trim() : null;
+    return (status: status, region: region, ip: ip);
+  }
+  return (status: ServiceProbeStatus.failed, region: null, ip: null);
+}
+
+ServiceProbeStatus _statusFromHttpCode(int code) {
+  if (code >= 200 && code < 300) return ServiceProbeStatus.available;
+  if (code == 401 || code == 403 || code == 429 || code == 451) {
+    return ServiceProbeStatus.restricted;
+  }
+  return ServiceProbeStatus.unavailable;
 }
 
 IpInfo Function(String) _json(IpInfo Function(Map<String, dynamic>) parse) {

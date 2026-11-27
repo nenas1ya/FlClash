@@ -13,9 +13,9 @@ part 'generated/service_status.g.dart';
 
 @Riverpod(keepAlive: true)
 class ServiceStatus extends _$ServiceStatus
-    with RoutedProbe<ServiceTarget, ServiceCheck> {
+    with RoutedProbe<ServiceEntry, ServiceCheck> {
   @override
-  RoutedProbeState<ServiceTarget, ServiceCheck> build() => buildProbe();
+  RoutedProbeState<ServiceEntry, ServiceCheck> build() => buildProbe();
 
   @override
   bool get recheckFailures => true;
@@ -26,11 +26,11 @@ class ServiceStatus extends _$ServiceStatus
       value.status == ServiceProbeStatus.failed;
 
   @override
-  Future<Map<ServiceTarget, ProbeAnswer<ServiceCheck>>> probe(
-    ServiceTarget target,
+  Future<Map<ServiceEntry, ProbeAnswer<ServiceCheck>>> probe(
+    ServiceEntry target,
     RouteState route,
   ) async {
-    final checks = await checkServices(
+    final checks = await checkServiceEntries(
       ref.read(coreHandlerProvider),
       proxyName: route.proxied ? '' : directOutbound,
       targets: [target],
@@ -59,15 +59,18 @@ class ShownServiceCount extends _$ShownServiceCount
 }
 
 @riverpod
-List<ServiceTarget> serviceTargets(Ref ref) {
+List<ServiceEntry> serviceTargets(Ref ref) {
   final order = ref.watch(
     appSettingProvider.select((state) => SelectValue(state.serviceOrder)),
   );
-  return orderServiceTargets(order.value);
+  final custom = ref.watch(
+    appSettingProvider.select((state) => SelectValue(state.customServices)),
+  );
+  return orderServiceEntries(order.value, custom.value);
 }
 
 @riverpod
-List<ServiceTarget> enabledServiceTargets(Ref ref) {
+List<ServiceEntry> enabledServiceTargets(Ref ref) {
   final targets = ref.watch(serviceTargetsProvider);
   final disabled = ref.watch(
     appSettingProvider.select((state) => SelectValue(state.disabledServices)),

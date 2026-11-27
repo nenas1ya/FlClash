@@ -820,11 +820,56 @@ Map<String, dynamic> _$OutboundIpResultToJson(_OutboundIpResult instance) =>
       'node-hits': instance.nodeHits,
     };
 
+_CustomServiceParams _$CustomServiceParamsFromJson(Map<String, dynamic> json) =>
+    _CustomServiceParams(
+      name: json['name'] as String,
+      url: json['url'] as String,
+      insecure: json['insecure'] as bool? ?? false,
+      withBody: json['with-body'] as bool? ?? false,
+    );
+
+Map<String, dynamic> _$CustomServiceParamsToJson(
+  _CustomServiceParams instance,
+) => <String, dynamic>{
+  'name': instance.name,
+  'url': instance.url,
+  'insecure': instance.insecure,
+  'with-body': instance.withBody,
+};
+
+_CustomProbeResponse _$CustomProbeResponseFromJson(Map<String, dynamic> json) =>
+    _CustomProbeResponse(
+      statusCode: (json['status-code'] as num?)?.toInt() ?? 0,
+      url: json['url'] as String? ?? '',
+      body: json['body'] as String? ?? '',
+      headers:
+          (json['headers'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, e as String),
+          ) ??
+          const {},
+    );
+
+Map<String, dynamic> _$CustomProbeResponseToJson(
+  _CustomProbeResponse instance,
+) => <String, dynamic>{
+  'status-code': instance.statusCode,
+  'url': instance.url,
+  'body': instance.body,
+  'headers': instance.headers,
+};
+
 _ServiceCheckParams _$ServiceCheckParamsFromJson(Map<String, dynamic> json) =>
     _ServiceCheckParams(
       proxyName: json['proxy-name'] as String? ?? '',
       names:
           (json['names'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+          const [],
+      custom:
+          (json['custom'] as List<dynamic>?)
+              ?.map(
+                (e) => CustomServiceParams.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
           const [],
       timeout: (json['timeout'] as num).toInt(),
     );
@@ -833,30 +878,33 @@ Map<String, dynamic> _$ServiceCheckParamsToJson(_ServiceCheckParams instance) =>
     <String, dynamic>{
       'proxy-name': instance.proxyName,
       'names': instance.names,
+      'custom': instance.custom,
       'timeout': instance.timeout,
     };
 
-_ServiceCheckItem _$ServiceCheckItemFromJson(Map<String, dynamic> json) =>
-    _ServiceCheckItem(
-      name: json['name'] as String? ?? '',
-      status: json['status'] as String? ?? '',
-      region: json['region'] as String? ?? '',
-      ip: json['ip'] as String? ?? '',
-      delay: (json['delay'] as num?)?.toInt() ?? 0,
-      chains:
-          (json['chains'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
-      checkedAt: (json['checked-at'] as num?)?.toInt() ?? 0,
-      coreEpoch: (json['core-epoch'] as num?)?.toInt() ?? 0,
-      routeVersion: (json['route-version'] as num?)?.toInt() ?? 0,
-      hits:
-          (json['hits'] as List<dynamic>?)
-              ?.map((e) => RouteHit.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
-    );
+_ServiceCheckItem _$ServiceCheckItemFromJson(
+  Map<String, dynamic> json,
+) => _ServiceCheckItem(
+  name: json['name'] as String? ?? '',
+  status: json['status'] as String? ?? '',
+  region: json['region'] as String? ?? '',
+  ip: json['ip'] as String? ?? '',
+  delay: (json['delay'] as num?)?.toInt() ?? 0,
+  chains:
+      (json['chains'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  checkedAt: (json['checked-at'] as num?)?.toInt() ?? 0,
+  coreEpoch: (json['core-epoch'] as num?)?.toInt() ?? 0,
+  routeVersion: (json['route-version'] as num?)?.toInt() ?? 0,
+  hits:
+      (json['hits'] as List<dynamic>?)
+          ?.map((e) => RouteHit.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  response: json['response'] == null
+      ? null
+      : CustomProbeResponse.fromJson(json['response'] as Map<String, dynamic>),
+);
 
 Map<String, dynamic> _$ServiceCheckItemToJson(_ServiceCheckItem instance) =>
     <String, dynamic>{
@@ -870,6 +918,7 @@ Map<String, dynamic> _$ServiceCheckItemToJson(_ServiceCheckItem instance) =>
       'core-epoch': instance.coreEpoch,
       'route-version': instance.routeVersion,
       'hits': instance.hits,
+      'response': instance.response,
     };
 
 _CoreMemoryStats _$CoreMemoryStatsFromJson(Map<String, dynamic> json) =>

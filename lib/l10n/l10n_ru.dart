@@ -87,6 +87,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get serviceManage => 'Управление сервисами';
 
   @override
+  String get serviceAdd => 'Добавить сервис';
+
+  @override
+  String get serviceEdit => 'Изменить сервис';
+
+  @override
+  String get serviceIgnoreSsl => 'Игнорировать ошибки SSL';
+
+  @override
+  String get serviceScript => 'Скрипт разбора (JS)';
+
+  @override
+  String get serviceScriptDefault => 'По умолчанию (HTTP-код)';
+
+  @override
+  String get serviceScriptCustom => 'Свой JS-скрипт';
+
+  @override
   String get serviceCheckAll => 'Проверить все';
 
   @override

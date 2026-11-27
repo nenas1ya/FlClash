@@ -12,6 +12,11 @@ typedef ScriptEvaluator =
 @visibleForTesting
 ScriptEvaluator scriptEvaluator = evaluateScript;
 
+Future<String> evaluateScriptPayload({
+  required String script,
+  required String payload,
+}) => scriptEvaluator(script: script, config: payload);
+
 Future<Map<String, dynamic>> handleEvaluate(
   String scriptContent,
   Map<String, dynamic> config,

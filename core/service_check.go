@@ -43,23 +43,25 @@ const (
 
 // An empty Names runs every check.
 type ServiceCheckParams struct {
-	ProxyName string   `json:"proxy-name"`
-	Names     []string `json:"names"`
-	Timeout   int64    `json:"timeout"`
+	ProxyName string                `json:"proxy-name"`
+	Names     []string              `json:"names"`
+	Custom    []CustomServiceTarget `json:"custom,omitempty"`
+	Timeout   int64                 `json:"timeout"`
 }
 
 // runServiceCheck stamps Name; a blank Status means a rule has yet to judge it.
 type ServiceCheckItem struct {
-	Name         string     `json:"name"`
-	Status       string     `json:"status"`
-	Region       string     `json:"region,omitempty"`
-	Ip           string     `json:"ip,omitempty"`
-	Delay        int64      `json:"delay,omitempty"`
-	Chains       []string   `json:"chains,omitempty"`
-	CheckedAt    int64      `json:"checked-at"`
-	CoreEpoch    uint64     `json:"core-epoch"`
-	RouteVersion uint64     `json:"route-version"`
-	Hits         []RouteHit `json:"hits,omitempty"`
+	Name         string               `json:"name"`
+	Status       string               `json:"status"`
+	Region       string               `json:"region,omitempty"`
+	Ip           string               `json:"ip,omitempty"`
+	Delay        int64                `json:"delay,omitempty"`
+	Chains       []string             `json:"chains,omitempty"`
+	CheckedAt    int64                `json:"checked-at"`
+	CoreEpoch    uint64               `json:"core-epoch"`
+	RouteVersion uint64               `json:"route-version"`
+	Hits         []RouteHit           `json:"hits,omitempty"`
+	Response     *CustomProbeResponse `json:"response,omitempty"`
 }
 
 var (
@@ -118,7 +120,7 @@ var serviceCheckers = []serviceChecker{
 }
 
 func handleServiceCheck(params *ServiceCheckParams) []ServiceCheckItem {
-	wanted := selectedCheckers(params.Names)
+	wanted := selectedCheckersFor(params)
 	items := make([]ServiceCheckItem, len(wanted))
 	if len(wanted) == 0 {
 		return items

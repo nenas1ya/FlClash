@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/features/features.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
@@ -81,7 +82,7 @@ class _ServiceView {
     : phase = entry.phase,
       check = entry.value;
 
-  final ServiceTarget target;
+  final ServiceEntry target;
   final ProbePhase phase;
   final ServiceCheck? check;
 
@@ -124,8 +125,8 @@ class ServiceStatusCard extends ConsumerStatefulWidget {
 
 class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
   late final ServiceStatus _services;
-  Set<ServiceTarget> _shown = const {};
-  Set<ServiceTarget> _watched = const {};
+  Set<ServiceEntry> _shown = const {};
+  Set<ServiceEntry> _watched = const {};
   int? _shownCount;
   var _syncScheduled = false;
 
@@ -143,7 +144,7 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
     super.dispose();
   }
 
-  void _syncShown(Set<ServiceTarget> shown, int count) {
+  void _syncShown(Set<ServiceEntry> shown, int count) {
     if (setEquals(shown, _shown) && count == _shownCount) return;
     _shown = shown;
     _shownCount = count;
@@ -535,7 +536,7 @@ class _ServiceBadge extends StatelessWidget {
 
   static const _glyphShare = 0.56;
 
-  final ServiceTarget target;
+  final ServiceEntry target;
   final double size;
   final double? radius;
   final Color? dot;
@@ -558,19 +559,30 @@ class _ServiceBadge extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: Center(
-          child: SvgPicture.asset(
-            'assets/images/services/${target.icon}.svg',
-            width: size * _glyphShare,
-            height: size * _glyphShare,
-            excludeFromSemantics: true,
-            theme: SvgTheme(
-              currentColor:
+          child: switch (target.icon) {
+            final icon? => SvgPicture.asset(
+              'assets/images/services/$icon.svg',
+              width: size * _glyphShare,
+              height: size * _glyphShare,
+              excludeFromSemantics: true,
+              theme: SvgTheme(
+                currentColor:
+                    ink ??
+                    (enabled
+                        ? colorScheme.onSurfaceVariant
+                        : colorScheme.onSurfaceVariant.opacity38),
+              ),
+            ),
+            null => GlyphIcon(
+              AppGlyphs.language,
+              size: size * _glyphShare,
+              color:
                   ink ??
                   (enabled
                       ? colorScheme.onSurfaceVariant
                       : colorScheme.onSurfaceVariant.opacity38),
             ),
-          ),
+          },
         ),
       ),
     );
@@ -711,7 +723,7 @@ class ServiceManageView extends ConsumerWidget {
       );
     }
 
-    void toggle(ServiceTarget target, bool value) {
+    void toggle(ServiceEntry target, bool value) {
       settings.update((state) {
         final disabled = {...state.disabledServices};
         if (value) {
@@ -721,6 +733,53 @@ class ServiceManageView extends ConsumerWidget {
         }
         return state.copyWith(disabledServices: disabled.toList());
       });
+    }
+
+    Future<void> openCustomForm([CustomService? service]) async {
+      final reservedNames = {
+        for (final target in targets)
+          if (target is CustomServiceEntry && target.id != service?.id)
+            target.label,
+      };
+      final result = await Navigator.of(context).push<CustomServiceFormResult>(
+        PagedSheetRoute(
+          builder: (_) =>
+              CustomServiceForm(service: service, reservedNames: reservedNames),
+        ),
+      );
+      switch (result) {
+        case CustomServiceSaved(:final service):
+          settings.update((state) {
+            final index = state.customServices.indexWhere(
+              (item) => item.id == service.id,
+            );
+            final updated = [...state.customServices];
+            if (index >= 0) {
+              updated[index] = service;
+            } else {
+              updated.add(service);
+            }
+            return state.copyWith(customServices: updated);
+          });
+        case CustomServiceDeleted(:final id):
+          settings.update(
+            (state) => state.copyWith(
+              customServices: [
+                for (final item in state.customServices)
+                  if (item.id != id) item,
+              ],
+              serviceOrder: [
+                for (final item in state.serviceOrder)
+                  if (item != id) item,
+              ],
+              disabledServices: [
+                for (final item in state.disabledServices)
+                  if (item != id) item,
+              ],
+            ),
+          );
+        case null:
+      }
     }
 
     final shown = enabled.take(ref.watch(shownServiceCountProvider)).toSet();
@@ -736,12 +795,22 @@ class ServiceManageView extends ConsumerWidget {
         position: ItemPosition.get(index, targets.length),
         enabled: isEnabled,
         shown: shown.contains(target),
+        onEdit: target is CustomServiceEntry
+            ? () => openCustomForm(target.service)
+            : null,
         onChanged: locked ? null : (value) => toggle(target, value),
       );
     }
 
     return Scaffold(
       title: context.appLocalizations.serviceManage,
+      iconActions: [
+        IconButtonData(
+          glyph: AppGlyphs.add,
+          tooltip: context.appLocalizations.serviceAdd,
+          onPressed: () => openCustomForm(),
+        ),
+      ],
       body: CustomScrollView(
         shrinkWrap: true,
         slivers: [
@@ -776,19 +845,25 @@ class _ServiceManageItem extends StatelessWidget {
     required this.position,
     required this.enabled,
     required this.shown,
+    this.onEdit,
     required this.onChanged,
   });
 
-  final ServiceTarget target;
+  final ServiceEntry target;
   final int index;
   final ItemPosition position;
   final bool enabled;
   final bool shown;
+  final VoidCallback? onEdit;
   final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
+    final onEdit = this.onEdit;
+    final urlSubtitle = target is CustomServiceEntry
+        ? (target as CustomServiceEntry).service.url
+        : null;
     return ReorderDragStartListener(
       index: index,
       child: Padding(
@@ -802,7 +877,9 @@ class _ServiceManageItem extends StatelessWidget {
               start: _rowBadgeInset,
               end: context.listInsets.trailing - Switch.edgeInset,
             ),
-            onPressed: onChanged == null ? null : () => onChanged(!enabled),
+            onPressed:
+                onEdit ??
+                (onChanged == null ? null : () => onChanged(!enabled)),
             leading: _ServiceBadge(
               target: target,
               size: _rowBadgeSize,
@@ -817,6 +894,12 @@ class _ServiceManageItem extends StatelessWidget {
             ),
             subtitle: shown
                 ? Text(context.appLocalizations.serviceShownOnDashboard)
+                : urlSubtitle != null
+                ? Text(
+                    urlSubtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
                 : null,
             trailing: Switch(value: enabled, onChanged: onChanged),
           ),
@@ -833,7 +916,7 @@ class _ServiceRow extends ConsumerStatefulWidget {
     required this.onCheck,
   });
 
-  final ServiceTarget target;
+  final ServiceEntry target;
   final ProbeEntry<ServiceCheck> entry;
   final VoidCallback onCheck;
 

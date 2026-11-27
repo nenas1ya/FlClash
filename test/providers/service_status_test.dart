@@ -71,7 +71,7 @@ void main() {
   ServiceStatus notifierOf(ProviderContainer scope) =>
       scope.read(serviceStatusProvider.notifier);
 
-  RoutedProbeState<ServiceTarget, ServiceCheck> stateOf(
+  RoutedProbeState<ServiceEntry, ServiceCheck> stateOf(
     ProviderContainer scope,
   ) => scope.read(serviceStatusProvider);
 
@@ -81,8 +81,8 @@ void main() {
       final scope = container();
 
       notifierOf(scope)
-        ..watch(ServiceTarget.youtube)
-        ..watch(ServiceTarget.claude);
+        ..watch(ServiceTarget.youtube.entry)
+        ..watch(ServiceTarget.claude.entry);
       await pumpEventQueue();
 
       expect(sweeps.map((sweep) => sweep.names), [
@@ -92,9 +92,12 @@ void main() {
       expect(sweeps.first.proxyName, isEmpty);
       expect(sweeps.first.timeout, probeTimeoutDuration.inMilliseconds);
       final state = stateOf(scope);
-      expect(state.entryOf(ServiceTarget.youtube).phase, ProbePhase.fresh);
-      expect(state.valueOf(ServiceTarget.youtube)?.node, 'HK-01');
-      expect(state.valueOf(ServiceTarget.claude)?.delay, 12);
+      expect(
+        state.entryOf(ServiceTarget.youtube.entry).phase,
+        ProbePhase.fresh,
+      );
+      expect(state.valueOf(ServiceTarget.youtube.entry)?.node, 'HK-01');
+      expect(state.valueOf(ServiceTarget.claude.entry)?.delay, 12);
     },
   );
 
@@ -107,15 +110,17 @@ void main() {
       return (gates[params.names.single] = Completer()).future;
     });
 
-    notifierOf(scope).refresh(ServiceTarget.values);
+    notifierOf(
+      scope,
+    ).refresh([for (final target in ServiceTarget.values) target.entry]);
     await pumpEventQueue();
     expect(gates.keys, [for (final target in ServiceTarget.values) target.id]);
 
     gates['google']!.complete([_item('google')]);
     await pumpEventQueue();
     final state = stateOf(scope);
-    expect(state.entryOf(ServiceTarget.google).phase, ProbePhase.fresh);
-    expect(state.isLoading(ServiceTarget.github), isTrue);
+    expect(state.entryOf(ServiceTarget.google.entry).phase, ProbePhase.fresh);
+    expect(state.isLoading(ServiceTarget.github.entry), isTrue);
   });
 
   testWidgets(
@@ -128,7 +133,9 @@ void main() {
         return Completer<List<ServiceCheckItem>>().future;
       });
       final notifier = notifierOf(scope);
-      ServiceTarget.values.forEach(notifier.watch);
+      for (final target in ServiceTarget.values) {
+        notifier.watch(target.entry);
+      }
       await tester.pump();
       expect(sweeps, hasLength(ServiceTarget.values.length));
 
@@ -145,7 +152,7 @@ void main() {
   test('checks through the direct outbound while the proxy is off', () async {
     final scope = container(proxied: false);
 
-    notifierOf(scope).watch(ServiceTarget.bilibili);
+    notifierOf(scope).watch(ServiceTarget.bilibili.entry);
     await pumpEventQueue();
 
     expect(sweeps.single.proxyName, directOutbound);
@@ -155,11 +162,11 @@ void main() {
   test('does not ask the Core before the route has been read', () async {
     final scope = container(synced: false);
 
-    notifierOf(scope).watch(ServiceTarget.bilibili);
+    notifierOf(scope).watch(ServiceTarget.bilibili.entry);
     await pumpEventQueue();
 
     verifyNever(() => core.serviceCheck(any()));
-    expect(stateOf(scope).isLoading(ServiceTarget.bilibili), isFalse);
+    expect(stateOf(scope).isLoading(ServiceTarget.bilibili.entry), isFalse);
   });
 
   test('marks a target loading while its check is in flight', () async {
@@ -167,13 +174,13 @@ void main() {
     final gate = Completer<List<ServiceCheckItem>>();
     when(() => core.serviceCheck(any())).thenAnswer((_) => gate.future);
 
-    notifierOf(scope).watch(ServiceTarget.youtube);
+    notifierOf(scope).watch(ServiceTarget.youtube.entry);
     await pumpEventQueue();
-    expect(stateOf(scope).isLoading(ServiceTarget.youtube), isTrue);
+    expect(stateOf(scope).isLoading(ServiceTarget.youtube.entry), isTrue);
 
     gate.complete([_item('youtube')]);
     await pumpEventQueue();
-    expect(stateOf(scope).isLoading(ServiceTarget.youtube), isFalse);
+    expect(stateOf(scope).isLoading(ServiceTarget.youtube.entry), isFalse);
   });
 
   test(
@@ -184,11 +191,11 @@ void main() {
       when(() => core.serviceCheck(any())).thenAnswer((_) => gate.future);
       final notifier = notifierOf(scope);
 
-      notifier.watch(ServiceTarget.youtube);
+      notifier.watch(ServiceTarget.youtube.entry);
       await pumpEventQueue();
       notifier
-        ..watch(ServiceTarget.youtube)
-        ..refresh([ServiceTarget.youtube]);
+        ..watch(ServiceTarget.youtube.entry)
+        ..refresh([ServiceTarget.youtube.entry]);
       await pumpEventQueue();
       gate.complete([_item('youtube')]);
       await pumpEventQueue();
@@ -200,10 +207,10 @@ void main() {
   test('a refresh checks the named targets, watched or not', () async {
     final scope = container();
     final notifier = notifierOf(scope);
-    notifier.watch(ServiceTarget.youtube);
+    notifier.watch(ServiceTarget.youtube.entry);
     await pumpEventQueue();
 
-    notifier.refresh([ServiceTarget.youtube, ServiceTarget.claude]);
+    notifier.refresh([ServiceTarget.youtube.entry, ServiceTarget.claude.entry]);
     await pumpEventQueue();
 
     expect(sweeps.map((sweep) => sweep.names), [
@@ -211,7 +218,7 @@ void main() {
       ['youtube'],
       ['claude'],
     ]);
-    expect(stateOf(scope).valueOf(ServiceTarget.claude), isNotNull);
+    expect(stateOf(scope).valueOf(ServiceTarget.claude.entry), isNotNull);
   });
 
   void answerWith(String Function() status) {
@@ -229,7 +236,7 @@ void main() {
     var status = 'failed';
     answerWith(() => status);
     final scope = container();
-    const target = ServiceTarget.youtube;
+    final target = ServiceTarget.youtube.entry;
     notifierOf(scope).watch(target);
     await tester.pump();
     expect(stateOf(scope).isLoading(target), isTrue);
@@ -263,7 +270,7 @@ void main() {
     (tester) async {
       answerWith(() => 'timeout');
       final scope = container();
-      const target = ServiceTarget.youtube;
+      final target = ServiceTarget.youtube.entry;
       notifierOf(scope).watch(target);
       await tester.pump();
       expect(
@@ -318,7 +325,7 @@ void main() {
     final scope = container();
     final timers = trackTimers(
       const Duration(minutes: 1),
-      () => notifierOf(scope).watch(ServiceTarget.youtube),
+      () => notifierOf(scope).watch(ServiceTarget.youtube.entry),
     );
     await tester.pump();
     expect(timers, isEmpty);
@@ -326,7 +333,7 @@ void main() {
     reply.complete([_item('youtube', status: 'timeout')]);
     await tester.pump();
     expect(
-      stateOf(scope).entryOf(ServiceTarget.youtube).phase,
+      stateOf(scope).entryOf(ServiceTarget.youtube.entry).phase,
       ProbePhase.failed,
     );
     expect(timers, isEmpty);
@@ -338,7 +345,7 @@ void main() {
   ) async {
     answerWith(() => 'timeout');
     final scope = container();
-    const target = ServiceTarget.youtube;
+    final target = ServiceTarget.youtube.entry;
     final backoffTimers = trackTimers(
       const Duration(minutes: 2),
       () => notifierOf(scope).watch(target),
@@ -366,7 +373,7 @@ void main() {
     var status = 'timeout';
     answerWith(() => status);
     final scope = container();
-    const target = ServiceTarget.youtube;
+    final target = ServiceTarget.youtube.entry;
     final service = notifierOf(scope);
     service.watch(target);
     await tester.pump();
@@ -396,17 +403,17 @@ void main() {
     tester,
   ) async {
     final scope = container();
-    notifierOf(scope).watch(ServiceTarget.youtube);
+    notifierOf(scope).watch(ServiceTarget.youtube.entry);
     await tester.pump();
-    expect(stateOf(scope).valueOf(ServiceTarget.youtube), isNotNull);
+    expect(stateOf(scope).valueOf(ServiceTarget.youtube.entry), isNotNull);
 
     scope.read(routeTrackerProvider.notifier).bumpHostEpoch();
 
-    expect(stateOf(scope).valueOf(ServiceTarget.youtube), isNull);
-    expect(stateOf(scope).isLoading(ServiceTarget.youtube), isTrue);
+    expect(stateOf(scope).valueOf(ServiceTarget.youtube.entry), isNull);
+    expect(stateOf(scope).isLoading(ServiceTarget.youtube.entry), isTrue);
     await tester.pump(probeSettleDuration);
     expect(sweeps, hasLength(2));
-    expect(stateOf(scope).valueOf(ServiceTarget.youtube), isNotNull);
+    expect(stateOf(scope).valueOf(ServiceTarget.youtube.entry), isNotNull);
     await tester.pump(probeThrottleDuration);
   });
 
@@ -426,7 +433,7 @@ void main() {
       }
       return Future.value([for (final name in params.names) _item(name)]);
     });
-    notifierOf(scope).watch(ServiceTarget.youtube);
+    notifierOf(scope).watch(ServiceTarget.youtube.entry);
     await tester.pump();
 
     scope.read(routeTrackerProvider.notifier).bumpHostEpoch();
@@ -435,7 +442,7 @@ void main() {
 
     expect(sweeps, hasLength(2));
     expect(
-      stateOf(scope).entryOf(ServiceTarget.youtube).phase,
+      stateOf(scope).entryOf(ServiceTarget.youtube.entry).phase,
       ProbePhase.fresh,
     );
     await tester.pump(probeThrottleDuration);
@@ -466,6 +473,25 @@ void main() {
       disabledServices: [for (final target in ServiceTarget.values) target.id],
     );
 
-    expect(scope.read(enabledServiceTargetsProvider), ServiceTarget.values);
+    expect(scope.read(enabledServiceTargetsProvider), [
+      for (final target in ServiceTarget.values) target.entry,
+    ]);
+  });
+
+  test('custom services are included in order and disabled filtering', () {
+    final scope = container();
+    const custom = CustomService(
+      id: 'custom:1',
+      name: 'Cursor',
+      url: 'https://cursor.com',
+    );
+    scope.read(appSettingProvider.notifier).value = const AppSettingProps(
+      customServices: [custom],
+      serviceOrder: ['custom:1', 'google'],
+    );
+
+    final enabled = scope.read(enabledServiceTargetsProvider);
+    expect(enabled.first, const CustomServiceEntry(custom));
+    expect(enabled[1], ServiceTarget.google.entry);
   });
 }

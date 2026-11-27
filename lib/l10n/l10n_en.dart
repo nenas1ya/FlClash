@@ -87,6 +87,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serviceManage => 'Manage services';
 
   @override
+  String get serviceAdd => 'Add service';
+
+  @override
+  String get serviceEdit => 'Edit service';
+
+  @override
+  String get serviceIgnoreSsl => 'Ignore SSL errors';
+
+  @override
+  String get serviceScript => 'Response script';
+
+  @override
+  String get serviceScriptDefault => 'Default (HTTP status)';
+
+  @override
+  String get serviceScriptCustom => 'Custom JS';
+
+  @override
   String get serviceCheckAll => 'Check all';
 
   @override

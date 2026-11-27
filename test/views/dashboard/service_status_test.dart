@@ -1110,7 +1110,7 @@ void main() {
 
   ProbePhase checkPhase(WidgetTester tester) => containerOf(
     tester,
-  ).read(serviceStatusProvider).entryOf(ServiceTarget.google).phase;
+  ).read(serviceStatusProvider).entryOf(ServiceTarget.google.entry).phase;
 
   Future<void> start(WidgetTester tester) async {
     setStarted(tester, true);

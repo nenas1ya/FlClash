@@ -555,10 +555,37 @@ abstract class OutboundIpResult with _$OutboundIpResult {
 }
 
 @freezed
+abstract class CustomServiceParams with _$CustomServiceParams {
+  const factory CustomServiceParams({
+    required String name,
+    required String url,
+    @Default(false) bool insecure,
+    @JsonKey(name: 'with-body') @Default(false) bool withBody,
+  }) = _CustomServiceParams;
+
+  factory CustomServiceParams.fromJson(Map<String, Object?> json) =>
+      _$CustomServiceParamsFromJson(json);
+}
+
+@freezed
+abstract class CustomProbeResponse with _$CustomProbeResponse {
+  const factory CustomProbeResponse({
+    @JsonKey(name: 'status-code') @Default(0) int statusCode,
+    @Default('') String url,
+    @Default('') String body,
+    @Default({}) Map<String, String> headers,
+  }) = _CustomProbeResponse;
+
+  factory CustomProbeResponse.fromJson(Map<String, Object?> json) =>
+      _$CustomProbeResponseFromJson(json);
+}
+
+@freezed
 abstract class ServiceCheckParams with _$ServiceCheckParams {
   const factory ServiceCheckParams({
     @JsonKey(name: 'proxy-name') @Default('') String proxyName,
     @Default([]) List<String> names,
+    @Default([]) List<CustomServiceParams> custom,
     required int timeout,
   }) = _ServiceCheckParams;
 
@@ -579,6 +606,7 @@ abstract class ServiceCheckItem with _$ServiceCheckItem {
     @JsonKey(name: 'core-epoch') @Default(0) int coreEpoch,
     @JsonKey(name: 'route-version') @Default(0) int routeVersion,
     @Default([]) List<RouteHit> hits,
+    CustomProbeResponse? response,
   }) = _ServiceCheckItem;
 
   factory ServiceCheckItem.fromJson(Map<String, Object?> json) =>

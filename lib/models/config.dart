@@ -254,6 +254,20 @@ Object? _readUserAgents(Map<dynamic, dynamic> json, String key) {
 }
 
 @freezed
+abstract class CustomService with _$CustomService {
+  const factory CustomService({
+    required String id,
+    required String name,
+    required String url,
+    @Default(false) bool insecure,
+    @Default('') String script,
+  }) = _CustomService;
+
+  factory CustomService.fromJson(Map<String, Object?> json) =>
+      _$CustomServiceFromJson(json);
+}
+
+@freezed
 abstract class Filter with _$Filter {
   const factory Filter({required String label, required String regex}) =
       _Filter;
@@ -296,6 +310,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(defaultUserAgents)
     @JsonKey(readValue: _readUserAgents)
     List<String> userAgents,
+    @Default([]) List<CustomService> customServices,
     @Default(defaultFilters) List<Filter> filters,
     @Default(false) bool hideIp,
     @Default(false) bool editorLineWrap,

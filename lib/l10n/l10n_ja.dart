@@ -87,6 +87,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get serviceManage => 'サービスを管理';
 
   @override
+  String get serviceAdd => 'サービスを追加';
+
+  @override
+  String get serviceEdit => 'サービスを編集';
+
+  @override
+  String get serviceIgnoreSsl => 'SSLエラーを無視';
+
+  @override
+  String get serviceScript => 'レスポンススクリプト';
+
+  @override
+  String get serviceScriptDefault => 'デフォルト (HTTPステータス)';
+
+  @override
+  String get serviceScriptCustom => 'カスタムJS';
+
+  @override
   String get serviceCheckAll => 'すべて検査';
 
   @override

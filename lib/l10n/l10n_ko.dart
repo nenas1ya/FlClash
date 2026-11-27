@@ -87,6 +87,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get serviceManage => '서비스 관리';
 
   @override
+  String get serviceAdd => '서비스 추가';
+
+  @override
+  String get serviceEdit => '서비스 편집';
+
+  @override
+  String get serviceIgnoreSsl => 'SSL 오류 무시';
+
+  @override
+  String get serviceScript => '응답 스크립트';
+
+  @override
+  String get serviceScriptDefault => '기본값 (HTTP 상태)';
+
+  @override
+  String get serviceScriptCustom => '사용자 정의 JS';
+
+  @override
   String get serviceCheckAll => '모두 확인';
 
   @override

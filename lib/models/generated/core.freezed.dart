@@ -9873,9 +9873,573 @@ as List<RouteHit>,
 
 
 /// @nodoc
+mixin _$CustomServiceParams {
+
+ String get name; String get url; bool get insecure;@JsonKey(name: 'with-body') bool get withBody;
+/// Create a copy of CustomServiceParams
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CustomServiceParamsCopyWith<CustomServiceParams> get copyWith => _$CustomServiceParamsCopyWithImpl<CustomServiceParams>(this as CustomServiceParams, _$identity);
+
+  /// Serializes this CustomServiceParams to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CustomServiceParams;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomServiceParams&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.insecure, _this.insecure) || other.insecure == _this.insecure)&&(identical(other.withBody, _this.withBody) || other.withBody == _this.withBody));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CustomServiceParams;
+  return Object.hash(runtimeType,_this.name,_this.url,_this.insecure,_this.withBody);
+}
+
+@override
+String toString() {
+  final _this = this as CustomServiceParams;
+  return 'CustomServiceParams(name: ${_this.name}, url: ${_this.url}, insecure: ${_this.insecure}, withBody: ${_this.withBody})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CustomServiceParamsCopyWith<$Res>  {
+  factory $CustomServiceParamsCopyWith(CustomServiceParams value, $Res Function(CustomServiceParams) _then) = _$CustomServiceParamsCopyWithImpl;
+@useResult
+$Res call({
+ String name, String url, bool insecure,@JsonKey(name: 'with-body') bool withBody
+});
+
+
+
+
+}
+/// @nodoc
+class _$CustomServiceParamsCopyWithImpl<$Res>
+    implements $CustomServiceParamsCopyWith<$Res> {
+  _$CustomServiceParamsCopyWithImpl(this._self, this._then);
+
+  final CustomServiceParams _self;
+  final $Res Function(CustomServiceParams) _then;
+
+/// Create a copy of CustomServiceParams
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? url = null,Object? insecure = null,Object? withBody = null,}) {
+  return _then(CustomServiceParams(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,insecure: null == insecure ? _self.insecure : insecure // ignore: cast_nullable_to_non_nullable
+as bool,withBody: null == withBody ? _self.withBody : withBody // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CustomServiceParams].
+extension CustomServiceParamsPatterns on CustomServiceParams {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CustomServiceParams value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CustomServiceParams() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CustomServiceParams value)  $default,){
+final _that = this;
+switch (_that) {
+case _CustomServiceParams():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CustomServiceParams value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CustomServiceParams() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String url,  bool insecure, @JsonKey(name: 'with-body')  bool withBody)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CustomServiceParams() when $default != null:
+return $default(_that.name,_that.url,_that.insecure,_that.withBody);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String url,  bool insecure, @JsonKey(name: 'with-body')  bool withBody)  $default,) {final _that = this;
+switch (_that) {
+case _CustomServiceParams():
+return $default(_that.name,_that.url,_that.insecure,_that.withBody);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String url,  bool insecure, @JsonKey(name: 'with-body')  bool withBody)?  $default,) {final _that = this;
+switch (_that) {
+case _CustomServiceParams() when $default != null:
+return $default(_that.name,_that.url,_that.insecure,_that.withBody);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CustomServiceParams implements CustomServiceParams {
+  const _CustomServiceParams({required this.name, required this.url, this.insecure = false, @JsonKey(name: 'with-body') this.withBody = false});
+  factory _CustomServiceParams.fromJson(Map<String, dynamic> json) => _$CustomServiceParamsFromJson(json);
+
+@override final  String name;
+@override final  String url;
+@override@JsonKey() final  bool insecure;
+@override@JsonKey(name: 'with-body') final  bool withBody;
+
+/// Create a copy of CustomServiceParams
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CustomServiceParamsCopyWith<_CustomServiceParams> get copyWith => __$CustomServiceParamsCopyWithImpl<_CustomServiceParams>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CustomServiceParamsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomServiceParams&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.insecure, insecure) || other.insecure == insecure)&&(identical(other.withBody, withBody) || other.withBody == withBody));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,name,url,insecure,withBody);
+}
+
+@override
+String toString() {
+    return 'CustomServiceParams(name: $name, url: $url, insecure: $insecure, withBody: $withBody)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CustomServiceParamsCopyWith<$Res> implements $CustomServiceParamsCopyWith<$Res> {
+  factory _$CustomServiceParamsCopyWith(_CustomServiceParams value, $Res Function(_CustomServiceParams) _then) = __$CustomServiceParamsCopyWithImpl;
+@override @useResult
+$Res call({
+ String name, String url, bool insecure,@JsonKey(name: 'with-body') bool withBody
+});
+
+
+
+
+}
+/// @nodoc
+class __$CustomServiceParamsCopyWithImpl<$Res>
+    implements _$CustomServiceParamsCopyWith<$Res> {
+  __$CustomServiceParamsCopyWithImpl(this._self, this._then);
+
+  final _CustomServiceParams _self;
+  final $Res Function(_CustomServiceParams) _then;
+
+/// Create a copy of CustomServiceParams
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? url = null,Object? insecure = null,Object? withBody = null,}) {
+  return _then(_CustomServiceParams(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,insecure: null == insecure ? _self.insecure : insecure // ignore: cast_nullable_to_non_nullable
+as bool,withBody: null == withBody ? _self.withBody : withBody // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$CustomProbeResponse {
+
+@JsonKey(name: 'status-code') int get statusCode; String get url; String get body; Map<String, String> get headers;
+/// Create a copy of CustomProbeResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CustomProbeResponseCopyWith<CustomProbeResponse> get copyWith => _$CustomProbeResponseCopyWithImpl<CustomProbeResponse>(this as CustomProbeResponse, _$identity);
+
+  /// Serializes this CustomProbeResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CustomProbeResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomProbeResponse&&(identical(other.statusCode, _this.statusCode) || other.statusCode == _this.statusCode)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.body, _this.body) || other.body == _this.body)&&const DeepCollectionEquality().equals(other.headers, _this.headers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CustomProbeResponse;
+  return Object.hash(runtimeType,_this.statusCode,_this.url,_this.body,const DeepCollectionEquality().hash(_this.headers));
+}
+
+@override
+String toString() {
+  final _this = this as CustomProbeResponse;
+  return 'CustomProbeResponse(statusCode: ${_this.statusCode}, url: ${_this.url}, body: ${_this.body}, headers: ${_this.headers})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CustomProbeResponseCopyWith<$Res>  {
+  factory $CustomProbeResponseCopyWith(CustomProbeResponse value, $Res Function(CustomProbeResponse) _then) = _$CustomProbeResponseCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'status-code') int statusCode, String url, String body, Map<String, String> headers
+});
+
+
+
+
+}
+/// @nodoc
+class _$CustomProbeResponseCopyWithImpl<$Res>
+    implements $CustomProbeResponseCopyWith<$Res> {
+  _$CustomProbeResponseCopyWithImpl(this._self, this._then);
+
+  final CustomProbeResponse _self;
+  final $Res Function(CustomProbeResponse) _then;
+
+/// Create a copy of CustomProbeResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? statusCode = null,Object? url = null,Object? body = null,Object? headers = null,}) {
+  return _then(CustomProbeResponse(
+statusCode: null == statusCode ? _self.statusCode : statusCode // ignore: cast_nullable_to_non_nullable
+as int,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,headers: null == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CustomProbeResponse].
+extension CustomProbeResponsePatterns on CustomProbeResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CustomProbeResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CustomProbeResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CustomProbeResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _CustomProbeResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CustomProbeResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CustomProbeResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'status-code')  int statusCode,  String url,  String body,  Map<String, String> headers)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CustomProbeResponse() when $default != null:
+return $default(_that.statusCode,_that.url,_that.body,_that.headers);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'status-code')  int statusCode,  String url,  String body,  Map<String, String> headers)  $default,) {final _that = this;
+switch (_that) {
+case _CustomProbeResponse():
+return $default(_that.statusCode,_that.url,_that.body,_that.headers);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'status-code')  int statusCode,  String url,  String body,  Map<String, String> headers)?  $default,) {final _that = this;
+switch (_that) {
+case _CustomProbeResponse() when $default != null:
+return $default(_that.statusCode,_that.url,_that.body,_that.headers);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CustomProbeResponse implements CustomProbeResponse {
+  const _CustomProbeResponse({@JsonKey(name: 'status-code') this.statusCode = 0, this.url = '', this.body = '',  Map<String, String> headers = const {}}): _headers = headers;
+  factory _CustomProbeResponse.fromJson(Map<String, dynamic> json) => _$CustomProbeResponseFromJson(json);
+
+@override@JsonKey(name: 'status-code') final  int statusCode;
+@override@JsonKey() final  String url;
+@override@JsonKey() final  String body;
+ final  Map<String, String> _headers;
+@override@JsonKey() Map<String, String> get headers {
+  if (_headers is EqualUnmodifiableMapView) return _headers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_headers);
+}
+
+
+/// Create a copy of CustomProbeResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CustomProbeResponseCopyWith<_CustomProbeResponse> get copyWith => __$CustomProbeResponseCopyWithImpl<_CustomProbeResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CustomProbeResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomProbeResponse&&(identical(other.statusCode, statusCode) || other.statusCode == statusCode)&&(identical(other.url, url) || other.url == url)&&(identical(other.body, body) || other.body == body)&&const DeepCollectionEquality().equals(other.headers, _headers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,statusCode,url,body,const DeepCollectionEquality().hash(_headers));
+}
+
+@override
+String toString() {
+    return 'CustomProbeResponse(statusCode: $statusCode, url: $url, body: $body, headers: $headers)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CustomProbeResponseCopyWith<$Res> implements $CustomProbeResponseCopyWith<$Res> {
+  factory _$CustomProbeResponseCopyWith(_CustomProbeResponse value, $Res Function(_CustomProbeResponse) _then) = __$CustomProbeResponseCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'status-code') int statusCode, String url, String body, Map<String, String> headers
+});
+
+
+
+
+}
+/// @nodoc
+class __$CustomProbeResponseCopyWithImpl<$Res>
+    implements _$CustomProbeResponseCopyWith<$Res> {
+  __$CustomProbeResponseCopyWithImpl(this._self, this._then);
+
+  final _CustomProbeResponse _self;
+  final $Res Function(_CustomProbeResponse) _then;
+
+/// Create a copy of CustomProbeResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? statusCode = null,Object? url = null,Object? body = null,Object? headers = null,}) {
+  return _then(_CustomProbeResponse(
+statusCode: null == statusCode ? _self.statusCode : statusCode // ignore: cast_nullable_to_non_nullable
+as int,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,headers: null == headers ? _self._headers : headers // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$ServiceCheckParams {
 
-@JsonKey(name: 'proxy-name') String get proxyName; List<String> get names; int get timeout;
+@JsonKey(name: 'proxy-name') String get proxyName; List<String> get names; List<CustomServiceParams> get custom; int get timeout;
 /// Create a copy of ServiceCheckParams
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -9889,20 +10453,20 @@ $ServiceCheckParamsCopyWith<ServiceCheckParams> get copyWith => _$ServiceCheckPa
 @override
 bool operator ==(Object other) {
   final _this = this as ServiceCheckParams;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceCheckParams&&(identical(other.proxyName, _this.proxyName) || other.proxyName == _this.proxyName)&&const DeepCollectionEquality().equals(other.names, _this.names)&&(identical(other.timeout, _this.timeout) || other.timeout == _this.timeout));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceCheckParams&&(identical(other.proxyName, _this.proxyName) || other.proxyName == _this.proxyName)&&const DeepCollectionEquality().equals(other.names, _this.names)&&const DeepCollectionEquality().equals(other.custom, _this.custom)&&(identical(other.timeout, _this.timeout) || other.timeout == _this.timeout));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ServiceCheckParams;
-  return Object.hash(runtimeType,_this.proxyName,const DeepCollectionEquality().hash(_this.names),_this.timeout);
+  return Object.hash(runtimeType,_this.proxyName,const DeepCollectionEquality().hash(_this.names),const DeepCollectionEquality().hash(_this.custom),_this.timeout);
 }
 
 @override
 String toString() {
   final _this = this as ServiceCheckParams;
-  return 'ServiceCheckParams(proxyName: ${_this.proxyName}, names: ${_this.names}, timeout: ${_this.timeout})';
+  return 'ServiceCheckParams(proxyName: ${_this.proxyName}, names: ${_this.names}, custom: ${_this.custom}, timeout: ${_this.timeout})';
 }
 
 
@@ -9913,7 +10477,7 @@ abstract mixin class $ServiceCheckParamsCopyWith<$Res>  {
   factory $ServiceCheckParamsCopyWith(ServiceCheckParams value, $Res Function(ServiceCheckParams) _then) = _$ServiceCheckParamsCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'proxy-name') String proxyName, List<String> names, int timeout
+@JsonKey(name: 'proxy-name') String proxyName, List<String> names, List<CustomServiceParams> custom, int timeout
 });
 
 
@@ -9930,11 +10494,12 @@ class _$ServiceCheckParamsCopyWithImpl<$Res>
 
 /// Create a copy of ServiceCheckParams
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? proxyName = null,Object? names = null,Object? timeout = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? proxyName = null,Object? names = null,Object? custom = null,Object? timeout = null,}) {
   return _then(ServiceCheckParams(
 proxyName: null == proxyName ? _self.proxyName : proxyName // ignore: cast_nullable_to_non_nullable
 as String,names: null == names ? _self.names : names // ignore: cast_nullable_to_non_nullable
-as List<String>,timeout: null == timeout ? _self.timeout : timeout // ignore: cast_nullable_to_non_nullable
+as List<String>,custom: null == custom ? _self.custom : custom // ignore: cast_nullable_to_non_nullable
+as List<CustomServiceParams>,timeout: null == timeout ? _self.timeout : timeout // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -10020,10 +10585,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'proxy-name')  String proxyName,  List<String> names,  int timeout)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'proxy-name')  String proxyName,  List<String> names,  List<CustomServiceParams> custom,  int timeout)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ServiceCheckParams() when $default != null:
-return $default(_that.proxyName,_that.names,_that.timeout);case _:
+return $default(_that.proxyName,_that.names,_that.custom,_that.timeout);case _:
   return orElse();
 
 }
@@ -10041,10 +10606,10 @@ return $default(_that.proxyName,_that.names,_that.timeout);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'proxy-name')  String proxyName,  List<String> names,  int timeout)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'proxy-name')  String proxyName,  List<String> names,  List<CustomServiceParams> custom,  int timeout)  $default,) {final _that = this;
 switch (_that) {
 case _ServiceCheckParams():
-return $default(_that.proxyName,_that.names,_that.timeout);case _:
+return $default(_that.proxyName,_that.names,_that.custom,_that.timeout);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -10061,10 +10626,10 @@ return $default(_that.proxyName,_that.names,_that.timeout);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'proxy-name')  String proxyName,  List<String> names,  int timeout)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'proxy-name')  String proxyName,  List<String> names,  List<CustomServiceParams> custom,  int timeout)?  $default,) {final _that = this;
 switch (_that) {
 case _ServiceCheckParams() when $default != null:
-return $default(_that.proxyName,_that.names,_that.timeout);case _:
+return $default(_that.proxyName,_that.names,_that.custom,_that.timeout);case _:
   return null;
 
 }
@@ -10076,7 +10641,7 @@ return $default(_that.proxyName,_that.names,_that.timeout);case _:
 @JsonSerializable()
 
 class _ServiceCheckParams implements ServiceCheckParams {
-  const _ServiceCheckParams({@JsonKey(name: 'proxy-name') this.proxyName = '',  List<String> names = const [], required this.timeout}): _names = names;
+  const _ServiceCheckParams({@JsonKey(name: 'proxy-name') this.proxyName = '',  List<String> names = const [],  List<CustomServiceParams> custom = const [], required this.timeout}): _names = names,_custom = custom;
   factory _ServiceCheckParams.fromJson(Map<String, dynamic> json) => _$ServiceCheckParamsFromJson(json);
 
 @override@JsonKey(name: 'proxy-name') final  String proxyName;
@@ -10085,6 +10650,13 @@ class _ServiceCheckParams implements ServiceCheckParams {
   if (_names is EqualUnmodifiableListView) return _names;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_names);
+}
+
+ final  List<CustomServiceParams> _custom;
+@override@JsonKey() List<CustomServiceParams> get custom {
+  if (_custom is EqualUnmodifiableListView) return _custom;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_custom);
 }
 
 @override final  int timeout;
@@ -10102,18 +10674,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceCheckParams&&(identical(other.proxyName, proxyName) || other.proxyName == proxyName)&&const DeepCollectionEquality().equals(other.names, _names)&&(identical(other.timeout, timeout) || other.timeout == timeout));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceCheckParams&&(identical(other.proxyName, proxyName) || other.proxyName == proxyName)&&const DeepCollectionEquality().equals(other.names, _names)&&const DeepCollectionEquality().equals(other.custom, _custom)&&(identical(other.timeout, timeout) || other.timeout == timeout));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,proxyName,const DeepCollectionEquality().hash(_names),timeout);
+    return Object.hash(runtimeType,proxyName,const DeepCollectionEquality().hash(_names),const DeepCollectionEquality().hash(_custom),timeout);
 }
 
 @override
 String toString() {
-    return 'ServiceCheckParams(proxyName: $proxyName, names: $names, timeout: $timeout)';
+    return 'ServiceCheckParams(proxyName: $proxyName, names: $names, custom: $custom, timeout: $timeout)';
 }
 
 
@@ -10124,7 +10696,7 @@ abstract mixin class _$ServiceCheckParamsCopyWith<$Res> implements $ServiceCheck
   factory _$ServiceCheckParamsCopyWith(_ServiceCheckParams value, $Res Function(_ServiceCheckParams) _then) = __$ServiceCheckParamsCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'proxy-name') String proxyName, List<String> names, int timeout
+@JsonKey(name: 'proxy-name') String proxyName, List<String> names, List<CustomServiceParams> custom, int timeout
 });
 
 
@@ -10141,11 +10713,12 @@ class __$ServiceCheckParamsCopyWithImpl<$Res>
 
 /// Create a copy of ServiceCheckParams
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? proxyName = null,Object? names = null,Object? timeout = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? proxyName = null,Object? names = null,Object? custom = null,Object? timeout = null,}) {
   return _then(_ServiceCheckParams(
 proxyName: null == proxyName ? _self.proxyName : proxyName // ignore: cast_nullable_to_non_nullable
 as String,names: null == names ? _self._names : names // ignore: cast_nullable_to_non_nullable
-as List<String>,timeout: null == timeout ? _self.timeout : timeout // ignore: cast_nullable_to_non_nullable
+as List<String>,custom: null == custom ? _self._custom : custom // ignore: cast_nullable_to_non_nullable
+as List<CustomServiceParams>,timeout: null == timeout ? _self.timeout : timeout // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -10157,7 +10730,7 @@ as int,
 /// @nodoc
 mixin _$ServiceCheckItem {
 
- String get name; String get status; String get region; String get ip; int get delay; List<String> get chains;@JsonKey(name: 'checked-at') int get checkedAt;@JsonKey(name: 'core-epoch') int get coreEpoch;@JsonKey(name: 'route-version') int get routeVersion; List<RouteHit> get hits;
+ String get name; String get status; String get region; String get ip; int get delay; List<String> get chains;@JsonKey(name: 'checked-at') int get checkedAt;@JsonKey(name: 'core-epoch') int get coreEpoch;@JsonKey(name: 'route-version') int get routeVersion; List<RouteHit> get hits; CustomProbeResponse? get response;
 /// Create a copy of ServiceCheckItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -10171,20 +10744,20 @@ $ServiceCheckItemCopyWith<ServiceCheckItem> get copyWith => _$ServiceCheckItemCo
 @override
 bool operator ==(Object other) {
   final _this = this as ServiceCheckItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceCheckItem&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.region, _this.region) || other.region == _this.region)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.delay, _this.delay) || other.delay == _this.delay)&&const DeepCollectionEquality().equals(other.chains, _this.chains)&&(identical(other.checkedAt, _this.checkedAt) || other.checkedAt == _this.checkedAt)&&(identical(other.coreEpoch, _this.coreEpoch) || other.coreEpoch == _this.coreEpoch)&&(identical(other.routeVersion, _this.routeVersion) || other.routeVersion == _this.routeVersion)&&const DeepCollectionEquality().equals(other.hits, _this.hits));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceCheckItem&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.region, _this.region) || other.region == _this.region)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.delay, _this.delay) || other.delay == _this.delay)&&const DeepCollectionEquality().equals(other.chains, _this.chains)&&(identical(other.checkedAt, _this.checkedAt) || other.checkedAt == _this.checkedAt)&&(identical(other.coreEpoch, _this.coreEpoch) || other.coreEpoch == _this.coreEpoch)&&(identical(other.routeVersion, _this.routeVersion) || other.routeVersion == _this.routeVersion)&&const DeepCollectionEquality().equals(other.hits, _this.hits)&&(identical(other.response, _this.response) || other.response == _this.response));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ServiceCheckItem;
-  return Object.hash(runtimeType,_this.name,_this.status,_this.region,_this.ip,_this.delay,const DeepCollectionEquality().hash(_this.chains),_this.checkedAt,_this.coreEpoch,_this.routeVersion,const DeepCollectionEquality().hash(_this.hits));
+  return Object.hash(runtimeType,_this.name,_this.status,_this.region,_this.ip,_this.delay,const DeepCollectionEquality().hash(_this.chains),_this.checkedAt,_this.coreEpoch,_this.routeVersion,const DeepCollectionEquality().hash(_this.hits),_this.response);
 }
 
 @override
 String toString() {
   final _this = this as ServiceCheckItem;
-  return 'ServiceCheckItem(name: ${_this.name}, status: ${_this.status}, region: ${_this.region}, ip: ${_this.ip}, delay: ${_this.delay}, chains: ${_this.chains}, checkedAt: ${_this.checkedAt}, coreEpoch: ${_this.coreEpoch}, routeVersion: ${_this.routeVersion}, hits: ${_this.hits})';
+  return 'ServiceCheckItem(name: ${_this.name}, status: ${_this.status}, region: ${_this.region}, ip: ${_this.ip}, delay: ${_this.delay}, chains: ${_this.chains}, checkedAt: ${_this.checkedAt}, coreEpoch: ${_this.coreEpoch}, routeVersion: ${_this.routeVersion}, hits: ${_this.hits}, response: ${_this.response})';
 }
 
 
@@ -10195,11 +10768,11 @@ abstract mixin class $ServiceCheckItemCopyWith<$Res>  {
   factory $ServiceCheckItemCopyWith(ServiceCheckItem value, $Res Function(ServiceCheckItem) _then) = _$ServiceCheckItemCopyWithImpl;
 @useResult
 $Res call({
- String name, String status, String region, String ip, int delay, List<String> chains,@JsonKey(name: 'checked-at') int checkedAt,@JsonKey(name: 'core-epoch') int coreEpoch,@JsonKey(name: 'route-version') int routeVersion, List<RouteHit> hits
+ String name, String status, String region, String ip, int delay, List<String> chains,@JsonKey(name: 'checked-at') int checkedAt,@JsonKey(name: 'core-epoch') int coreEpoch,@JsonKey(name: 'route-version') int routeVersion, List<RouteHit> hits, CustomProbeResponse? response
 });
 
 
-
+$CustomProbeResponseCopyWith<$Res>? get response;
 
 }
 /// @nodoc
@@ -10212,7 +10785,7 @@ class _$ServiceCheckItemCopyWithImpl<$Res>
 
 /// Create a copy of ServiceCheckItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? status = null,Object? region = null,Object? ip = null,Object? delay = null,Object? chains = null,Object? checkedAt = null,Object? coreEpoch = null,Object? routeVersion = null,Object? hits = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? status = null,Object? region = null,Object? ip = null,Object? delay = null,Object? chains = null,Object? checkedAt = null,Object? coreEpoch = null,Object? routeVersion = null,Object? hits = null,Object? response = freezed,}) {
   return _then(ServiceCheckItem(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -10224,10 +10797,23 @@ as List<String>,checkedAt: null == checkedAt ? _self.checkedAt : checkedAt // ig
 as int,coreEpoch: null == coreEpoch ? _self.coreEpoch : coreEpoch // ignore: cast_nullable_to_non_nullable
 as int,routeVersion: null == routeVersion ? _self.routeVersion : routeVersion // ignore: cast_nullable_to_non_nullable
 as int,hits: null == hits ? _self.hits : hits // ignore: cast_nullable_to_non_nullable
-as List<RouteHit>,
+as List<RouteHit>,response: freezed == response ? _self.response : response // ignore: cast_nullable_to_non_nullable
+as CustomProbeResponse?,
   ));
 }
+/// Create a copy of ServiceCheckItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CustomProbeResponseCopyWith<$Res>? get response {
+    if (_self.response == null) {
+    return null;
+  }
 
+  return $CustomProbeResponseCopyWith<$Res>(_self.response!, (value) {
+    return _then(_self.copyWith(response: value));
+  });
+}
 }
 
 
@@ -10309,10 +10895,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String status,  String region,  String ip,  int delay,  List<String> chains, @JsonKey(name: 'checked-at')  int checkedAt, @JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  List<RouteHit> hits)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String status,  String region,  String ip,  int delay,  List<String> chains, @JsonKey(name: 'checked-at')  int checkedAt, @JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  List<RouteHit> hits,  CustomProbeResponse? response)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ServiceCheckItem() when $default != null:
-return $default(_that.name,_that.status,_that.region,_that.ip,_that.delay,_that.chains,_that.checkedAt,_that.coreEpoch,_that.routeVersion,_that.hits);case _:
+return $default(_that.name,_that.status,_that.region,_that.ip,_that.delay,_that.chains,_that.checkedAt,_that.coreEpoch,_that.routeVersion,_that.hits,_that.response);case _:
   return orElse();
 
 }
@@ -10330,10 +10916,10 @@ return $default(_that.name,_that.status,_that.region,_that.ip,_that.delay,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String status,  String region,  String ip,  int delay,  List<String> chains, @JsonKey(name: 'checked-at')  int checkedAt, @JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  List<RouteHit> hits)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String status,  String region,  String ip,  int delay,  List<String> chains, @JsonKey(name: 'checked-at')  int checkedAt, @JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  List<RouteHit> hits,  CustomProbeResponse? response)  $default,) {final _that = this;
 switch (_that) {
 case _ServiceCheckItem():
-return $default(_that.name,_that.status,_that.region,_that.ip,_that.delay,_that.chains,_that.checkedAt,_that.coreEpoch,_that.routeVersion,_that.hits);case _:
+return $default(_that.name,_that.status,_that.region,_that.ip,_that.delay,_that.chains,_that.checkedAt,_that.coreEpoch,_that.routeVersion,_that.hits,_that.response);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -10350,10 +10936,10 @@ return $default(_that.name,_that.status,_that.region,_that.ip,_that.delay,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String status,  String region,  String ip,  int delay,  List<String> chains, @JsonKey(name: 'checked-at')  int checkedAt, @JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  List<RouteHit> hits)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String status,  String region,  String ip,  int delay,  List<String> chains, @JsonKey(name: 'checked-at')  int checkedAt, @JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  List<RouteHit> hits,  CustomProbeResponse? response)?  $default,) {final _that = this;
 switch (_that) {
 case _ServiceCheckItem() when $default != null:
-return $default(_that.name,_that.status,_that.region,_that.ip,_that.delay,_that.chains,_that.checkedAt,_that.coreEpoch,_that.routeVersion,_that.hits);case _:
+return $default(_that.name,_that.status,_that.region,_that.ip,_that.delay,_that.chains,_that.checkedAt,_that.coreEpoch,_that.routeVersion,_that.hits,_that.response);case _:
   return null;
 
 }
@@ -10365,7 +10951,7 @@ return $default(_that.name,_that.status,_that.region,_that.ip,_that.delay,_that.
 @JsonSerializable()
 
 class _ServiceCheckItem implements ServiceCheckItem {
-  const _ServiceCheckItem({this.name = '', this.status = '', this.region = '', this.ip = '', this.delay = 0,  List<String> chains = const [], @JsonKey(name: 'checked-at') this.checkedAt = 0, @JsonKey(name: 'core-epoch') this.coreEpoch = 0, @JsonKey(name: 'route-version') this.routeVersion = 0,  List<RouteHit> hits = const []}): _chains = chains,_hits = hits;
+  const _ServiceCheckItem({this.name = '', this.status = '', this.region = '', this.ip = '', this.delay = 0,  List<String> chains = const [], @JsonKey(name: 'checked-at') this.checkedAt = 0, @JsonKey(name: 'core-epoch') this.coreEpoch = 0, @JsonKey(name: 'route-version') this.routeVersion = 0,  List<RouteHit> hits = const [], this.response}): _chains = chains,_hits = hits;
   factory _ServiceCheckItem.fromJson(Map<String, dynamic> json) => _$ServiceCheckItemFromJson(json);
 
 @override@JsonKey() final  String name;
@@ -10390,6 +10976,7 @@ class _ServiceCheckItem implements ServiceCheckItem {
   return EqualUnmodifiableListView(_hits);
 }
 
+@override final  CustomProbeResponse? response;
 
 /// Create a copy of ServiceCheckItem
 /// with the given fields replaced by the non-null parameter values.
@@ -10404,18 +10991,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceCheckItem&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.region, region) || other.region == region)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.delay, delay) || other.delay == delay)&&const DeepCollectionEquality().equals(other.chains, _chains)&&(identical(other.checkedAt, checkedAt) || other.checkedAt == checkedAt)&&(identical(other.coreEpoch, coreEpoch) || other.coreEpoch == coreEpoch)&&(identical(other.routeVersion, routeVersion) || other.routeVersion == routeVersion)&&const DeepCollectionEquality().equals(other.hits, _hits));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceCheckItem&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.region, region) || other.region == region)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.delay, delay) || other.delay == delay)&&const DeepCollectionEquality().equals(other.chains, _chains)&&(identical(other.checkedAt, checkedAt) || other.checkedAt == checkedAt)&&(identical(other.coreEpoch, coreEpoch) || other.coreEpoch == coreEpoch)&&(identical(other.routeVersion, routeVersion) || other.routeVersion == routeVersion)&&const DeepCollectionEquality().equals(other.hits, _hits)&&(identical(other.response, response) || other.response == response));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,status,region,ip,delay,const DeepCollectionEquality().hash(_chains),checkedAt,coreEpoch,routeVersion,const DeepCollectionEquality().hash(_hits));
+    return Object.hash(runtimeType,name,status,region,ip,delay,const DeepCollectionEquality().hash(_chains),checkedAt,coreEpoch,routeVersion,const DeepCollectionEquality().hash(_hits),response);
 }
 
 @override
 String toString() {
-    return 'ServiceCheckItem(name: $name, status: $status, region: $region, ip: $ip, delay: $delay, chains: $chains, checkedAt: $checkedAt, coreEpoch: $coreEpoch, routeVersion: $routeVersion, hits: $hits)';
+    return 'ServiceCheckItem(name: $name, status: $status, region: $region, ip: $ip, delay: $delay, chains: $chains, checkedAt: $checkedAt, coreEpoch: $coreEpoch, routeVersion: $routeVersion, hits: $hits, response: $response)';
 }
 
 
@@ -10426,11 +11013,11 @@ abstract mixin class _$ServiceCheckItemCopyWith<$Res> implements $ServiceCheckIt
   factory _$ServiceCheckItemCopyWith(_ServiceCheckItem value, $Res Function(_ServiceCheckItem) _then) = __$ServiceCheckItemCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String status, String region, String ip, int delay, List<String> chains,@JsonKey(name: 'checked-at') int checkedAt,@JsonKey(name: 'core-epoch') int coreEpoch,@JsonKey(name: 'route-version') int routeVersion, List<RouteHit> hits
+ String name, String status, String region, String ip, int delay, List<String> chains,@JsonKey(name: 'checked-at') int checkedAt,@JsonKey(name: 'core-epoch') int coreEpoch,@JsonKey(name: 'route-version') int routeVersion, List<RouteHit> hits, CustomProbeResponse? response
 });
 
 
-
+@override $CustomProbeResponseCopyWith<$Res>? get response;
 
 }
 /// @nodoc
@@ -10443,7 +11030,7 @@ class __$ServiceCheckItemCopyWithImpl<$Res>
 
 /// Create a copy of ServiceCheckItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? status = null,Object? region = null,Object? ip = null,Object? delay = null,Object? chains = null,Object? checkedAt = null,Object? coreEpoch = null,Object? routeVersion = null,Object? hits = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? status = null,Object? region = null,Object? ip = null,Object? delay = null,Object? chains = null,Object? checkedAt = null,Object? coreEpoch = null,Object? routeVersion = null,Object? hits = null,Object? response = freezed,}) {
   return _then(_ServiceCheckItem(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -10455,11 +11042,24 @@ as List<String>,checkedAt: null == checkedAt ? _self.checkedAt : checkedAt // ig
 as int,coreEpoch: null == coreEpoch ? _self.coreEpoch : coreEpoch // ignore: cast_nullable_to_non_nullable
 as int,routeVersion: null == routeVersion ? _self.routeVersion : routeVersion // ignore: cast_nullable_to_non_nullable
 as int,hits: null == hits ? _self._hits : hits // ignore: cast_nullable_to_non_nullable
-as List<RouteHit>,
+as List<RouteHit>,response: freezed == response ? _self.response : response // ignore: cast_nullable_to_non_nullable
+as CustomProbeResponse?,
   ));
 }
 
+/// Create a copy of ServiceCheckItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CustomProbeResponseCopyWith<$Res>? get response {
+    if (_self.response == null) {
+    return null;
+  }
 
+  return $CustomProbeResponseCopyWith<$Res>(_self.response!, (value) {
+    return _then(_self.copyWith(response: value));
+  });
+}
 }
 
 

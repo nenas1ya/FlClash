@@ -87,6 +87,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get serviceManage => '管理服务';
 
   @override
+  String get serviceAdd => '添加服务';
+
+  @override
+  String get serviceEdit => '编辑服务';
+
+  @override
+  String get serviceIgnoreSsl => '忽略 SSL 证书错误';
+
+  @override
+  String get serviceScript => '响应解析脚本';
+
+  @override
+  String get serviceScriptDefault => '默认（HTTP 状态码）';
+
+  @override
+  String get serviceScriptCustom => '自定义 JS';
+
+  @override
   String get serviceCheckAll => '全部检测';
 
   @override

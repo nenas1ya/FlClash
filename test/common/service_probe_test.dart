@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:fl_clash/common/constant.dart';
+import 'package:fl_clash/common/javascript.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
@@ -176,6 +177,114 @@ void main() {
 
       expect(checks.keys, [ServiceTarget.spotify]);
     });
+  });
+
+  group('custom services', () {
+    test('orderServiceEntries combines built-in and custom targets', () {
+      const custom = CustomService(
+        id: 'custom:1',
+        name: 'Cursor',
+        url: 'https://cursor.com',
+      );
+      final entries = orderServiceEntries(
+        const ['custom:1', 'google'],
+        [custom],
+      );
+
+      expect(entries.take(2).map((entry) => entry.id), ['custom:1', 'google']);
+      expect(entries.first, const CustomServiceEntry(custom));
+    });
+
+    test(
+      'checkServiceEntries sends custom params and evaluates JS script',
+      () async {
+        final previousEvaluator = scriptEvaluator;
+        addTearDown(() => scriptEvaluator = previousEvaluator);
+        late String capturedConfig;
+        scriptEvaluator =
+            ({required String script, required String config}) async {
+              capturedConfig = config;
+              final res = jsonDecode(config) as Map<String, dynamic>;
+              if ((res['body'] as String).contains('blocked-country')) {
+                return jsonEncode({
+                  'status': 'unsupported-region',
+                  'region': 'ru',
+                });
+              }
+              return jsonEncode({'status': 'available'});
+            };
+
+        const custom = CustomService(
+          id: 'custom:ai',
+          name: 'MyAI',
+          url: 'https://ai.example/check',
+          insecure: true,
+          script: 'function main(res) { return { status: "available" }; }',
+        );
+        late ServiceCheckParams sent;
+        when(() => core.serviceCheck(any())).thenAnswer((invocation) async {
+          sent = invocation.positionalArguments.single as ServiceCheckParams;
+          return const [
+            ServiceCheckItem(
+              name: 'custom:ai',
+              status: '',
+              delay: 75,
+              chains: ['US-01'],
+              response: CustomProbeResponse(
+                statusCode: 200,
+                url: 'https://ai.example/check',
+                body: '{"error":"blocked-country"}',
+                headers: {'content-type': 'application/json'},
+              ),
+            ),
+          ];
+        });
+
+        const entry = CustomServiceEntry(custom);
+        final checks = await checkServiceEntries(controller, targets: [entry]);
+
+        expect(sent.custom, const [
+          CustomServiceParams(
+            name: 'custom:ai',
+            url: 'https://ai.example/check',
+            insecure: true,
+            withBody: true,
+          ),
+        ]);
+        final decodedInput = jsonDecode(capturedConfig) as Map<String, dynamic>;
+        expect(decodedInput['statusCode'], 200);
+        expect(decodedInput['delay'], 75);
+        expect(checks[entry]?.status, ServiceProbeStatus.unsupportedRegion);
+        expect(checks[entry]?.region, 'RU');
+        expect(checks[entry]?.delay, 75);
+        expect(checks[entry]?.node, 'US-01');
+      },
+    );
+
+    test(
+      'parseCustomServiceScriptOutput handles strings, booleans, fallback, and errors',
+      () {
+        expect(
+          parseCustomServiceScriptOutput(jsonEncode('blocked'), 200).status,
+          ServiceProbeStatus.blocked,
+        );
+        expect(
+          parseCustomServiceScriptOutput(jsonEncode(false), 200).status,
+          ServiceProbeStatus.unavailable,
+        );
+        expect(
+          parseCustomServiceScriptOutput(
+            jsonEncode({'statusCode': 403}),
+            403,
+          ).status,
+          ServiceProbeStatus.restricted,
+        );
+        expect(
+          parseCustomServiceScriptOutput(jsonEncode(123), 200).status,
+          ServiceProbeStatus.failed,
+        );
+      },
+    );
   });
 
   group('lookupOutboundIp', () {
