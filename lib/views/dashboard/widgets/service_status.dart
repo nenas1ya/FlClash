@@ -113,6 +113,34 @@ class _ServiceView {
   };
 }
 
+int serviceDashboardTargetCount({
+  required int? configuredCount,
+  required int maxCount,
+  required bool mobile,
+  required int columns,
+}) {
+  if (configuredCount != null && configuredCount > 0) {
+    return configuredCount.clamp(1, maxCount);
+  }
+  return (mobile ? 1 : 2) * columns;
+}
+
+double desktopServiceRowHeight({
+  required double baseHeight,
+  required DashboardDensity density,
+  required double scale,
+  required int serviceCount,
+  required int columns,
+}) {
+  final rows = max(1, (serviceCount / columns).ceil());
+  if (rows <= 2) {
+    return baseHeight;
+  }
+  final cellHeight = (density.isCompact ? 40 : 46) * scale;
+  final gap = density.isCompact ? 6 : 8;
+  return baseHeight + (rows - 2) * (cellHeight + gap);
+}
+
 class ServiceStatusCard extends ConsumerStatefulWidget {
   const ServiceStatusCard({super.key, this.columns = 2});
 
@@ -169,13 +197,21 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
     final density = DashboardDensityScope.of(context);
     final mobile = !density.isDesktop;
     final appLocalizations = context.appLocalizations;
-    // At most four: what the Core checks at once (serviceCheckConcurrency).
-    final shownCount = (mobile ? 1 : 2) * widget.columns;
+    final configuredCount = ref.watch(
+      appSettingProvider.select((state) => state.serviceDashboardCount),
+    );
+    final maxCount = ref.watch(
+      serviceTargetsProvider.select((targets) => targets.length),
+    );
+    final enabled = ref.watch(enabledServiceTargetsProvider);
+    final shownCount = serviceDashboardTargetCount(
+      configuredCount: configuredCount,
+      maxCount: maxCount,
+      mobile: mobile,
+      columns: widget.columns,
+    );
     final stacked = widget.columns == 1;
-    final shown = ref
-        .watch(enabledServiceTargetsProvider)
-        .take(shownCount)
-        .toList();
+    final shown = enabled.take(shownCount).toList();
     _syncShown(shown.toSet(), shownCount);
     final state = ref.watch(serviceStatusProvider);
     final services = [
@@ -698,7 +734,14 @@ class ServiceManageView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final targets = ref.watch(serviceTargetsProvider);
     final enabled = ref.watch(enabledServiceTargetsProvider);
+    final configuredCount = ref.watch(
+      appSettingProvider.select((state) => state.serviceDashboardCount),
+    );
     final settings = ref.read(appSettingProvider.notifier);
+    final localizations = context.appLocalizations;
+    final selectedCount = configuredCount != null && configuredCount > 0
+        ? configuredCount.clamp(1, targets.length)
+        : null;
 
     void reorder(int oldIndex, int newIndex) {
       settings.update(
@@ -747,6 +790,28 @@ class ServiceManageView extends ConsumerWidget {
         slivers: [
           SliverToBoxAdapter(
             child: SizedBox(height: context.contentTopPadding),
+          ),
+          SliverPadding(
+            padding: context.listInsets.page(bottom: 12),
+            sliver: SliverToBoxAdapter(
+              child: ItemPositionProvider(
+                position: ItemPosition.startAndEnd,
+                child: ListItem<int?>.options(
+                  title: Text(localizations.serviceDashboardCount),
+                  options: [
+                    null,
+                    for (var count = 1; count <= targets.length; count++) count,
+                  ],
+                  sectionStarts: const {1},
+                  value: selectedCount,
+                  textBuilder: (value) =>
+                      value == null ? localizations.auto : '$value',
+                  onChanged: (value) => settings.update(
+                    (state) => state.copyWith(serviceDashboardCount: value),
+                  ),
+                ),
+              ),
+            ),
           ),
           SliverPrismReorderableList(
             itemBuilder: (_, index) => itemAt(index),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/service_status.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,7 +126,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
 /// Four columns fill the window, the tables taking what the rows above them
 /// leave. A window too short for the tables, and every two column one, gets
 /// the summary cards instead, so no list scrolls inside a page that scrolls.
-class _DesktopDashboard extends StatelessWidget {
+class _DesktopDashboard extends ConsumerWidget {
   const _DesktopDashboard({
     required this.platform,
     required this.columns,
@@ -137,10 +138,19 @@ class _DesktopDashboard extends StatelessWidget {
   final double gap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final density = DashboardDensityScope.of(context);
     final compact = density.isCompact;
     final scale = DashboardDensityScope.scaleOf(context);
+    final configuredCount = ref.watch(
+      appSettingProvider.select((state) => state.serviceDashboardCount),
+    );
+    final maxServices = ref.watch(
+      serviceTargetsProvider.select((targets) => targets.length),
+    );
+    final enabledServices = ref.watch(
+      enabledServiceTargetsProvider.select((targets) => targets.length),
+    );
     final base = EdgeInsetsDirectional.fromSTEB(
       16,
       context.contentTopPadding,
@@ -158,6 +168,24 @@ class _DesktopDashboard extends StatelessWidget {
             constraints.maxWidth - base.horizontal - gap * (columns - 1);
         final column = math.min(room / columns, _maxColumnWidth * scale);
         final inset = (room - column * columns) / 2;
+        final serviceColumns =
+            columns == 4 && column < _servicePairColumnMin * scale ? 1 : 2;
+        final visibleServices = math.min(
+          serviceDashboardTargetCount(
+            configuredCount: configuredCount,
+            maxCount: maxServices,
+            mobile: false,
+            columns: serviceColumns,
+          ),
+          enabledServices,
+        );
+        final serviceRowHeight = desktopServiceRowHeight(
+          baseHeight: middleHeight,
+          density: density,
+          scale: scale,
+          serviceCount: visibleServices,
+          columns: serviceColumns,
+        );
         final padding = base.copyWith(
           start: base.start + inset,
           end: base.end + inset,
@@ -216,7 +244,7 @@ class _DesktopDashboard extends StatelessWidget {
                   row(const [(1, IntranetIpCard()), (1, ProfilesCard())]),
                 ),
                 sized(
-                  middleHeight,
+                  serviceRowHeight,
                   row(const [(1, ServiceStatusCard()), (1, MemoryInfo())]),
                 ),
                 sized(summaryHeight, summaries),
@@ -238,16 +266,11 @@ class _DesktopDashboard extends StatelessWidget {
             row([(2, const OutboundModeBar()), ...switches]),
           ),
           sized(
-            middleHeight,
+            serviceRowHeight,
             row([
               (1, const IntranetIpCard()),
               (1, const ProfilesCard()),
-              (
-                1,
-                ServiceStatusCard(
-                  columns: column >= _servicePairColumnMin * scale ? 2 : 1,
-                ),
-              ),
+              (1, ServiceStatusCard(columns: serviceColumns)),
               (1, const MemoryInfo()),
             ]),
           ),
@@ -256,7 +279,7 @@ class _DesktopDashboard extends StatelessWidget {
             padding.vertical +
             topHeight +
             controlHeight +
-            middleHeight +
+            serviceRowHeight +
             gap * 3;
         final tablesFit = constraints.maxHeight >= rowsHeight + tablesHeight;
         final fills = constraints.maxHeight >= rowsHeight + summaryHeight;
