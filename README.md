@@ -24,6 +24,7 @@ Manual run: Actions → hwid-release → Run workflow. An upstream tag can be gi
 * `patch/ru-services` - Gosuslugi, Sber, VK, Yandex and Kinopoisk in the service check; Russian services in the default
   bypass domains; filter presets for the countries of Russian subscriptions
 * `patch/service-status-count` - how many services the dashboard shows
+* `patch/custom-services` - user-defined service checks with URL, SSL toggle, and optional JS parser
 * `patch/ru-apps` - smart selection of Russian apps on Android; they bypass the VPN by default
 * `patch/ru-dns` - Cloudflare and Quad9 DoH for profiles without DNS, `.ru`/`.su`/`.рф` through Yandex; DNS hijacking
   on by default (built on top of `patch/ru-apps`)

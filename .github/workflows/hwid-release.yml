@@ -28,6 +28,7 @@ env:
     optional patch/device-identity
     optional patch/ru-services
     optional patch/service-status-count
+    optional patch/custom-services
     optional patch/ru-apps
     optional patch/ru-dns
     optional patch/global-rules-import
