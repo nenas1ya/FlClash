@@ -342,6 +342,12 @@ jobs:
             test -n "\$exe"
             install -d "\$pkgdir/usr/bin"
             ln -s "/\${exe#\$pkgdir/}" "\$pkgdir/usr/bin/flclash"
+            ln -s "/\${exe#\$pkgdir/}" "\$pkgdir/usr/bin/FlClash"
+            for desktop in "\$pkgdir/usr/share/applications/"*.desktop; do
+              if [ -f "\$desktop" ]; then
+                sed -i 's|^Exec=FlClash|Exec=flclash|' "\$desktop"
+              fi
+            done
           }
           EOF
           sed -i 's/^          //' build/PKGBUILD
