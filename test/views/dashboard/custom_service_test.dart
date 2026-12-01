@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
@@ -10,7 +12,6 @@ import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/route_state.dart';
 import 'package:fl_clash/providers/state.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:flutter/widgets.dart';
@@ -18,7 +19,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../helpers/glyph_finders.dart';
 import '../../helpers/host_scaffold.dart';
 import '../../helpers/test_app.dart';
 
@@ -193,8 +193,81 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byGlyph(AppGlyphs.language), findsOneWidget);
+    expect(find.text('M'), findsOneWidget);
     expect(find.text('42 ms'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('extractFaviconCandidates prefers svg then png then fallback ico', () {
+    const html = '''
+      <html><head>
+        <link rel="icon" type="image/png" href="/assets/fav.png">
+        <link rel="icon" type="image/svg+xml" href="/assets/fav.svg">
+      </head></html>
+    ''';
+    final candidates = extractFaviconCandidates(
+      html,
+      Uri.parse('https://new-gitlab.oits.su/users/sign_in'),
+    );
+    expect(
+      candidates.first.toString(),
+      'https://new-gitlab.oits.su/assets/fav.svg',
+    );
+    expect(
+      candidates.map((u) => u.path),
+      containsAllInOrder([
+        '/assets/fav.svg',
+        '/assets/fav.png',
+        '/favicon.ico',
+      ]),
+    );
+  });
+
+  testWidgets('custom service renders fetched monochrome svg icon', (
+    tester,
+  ) async {
+    clearServiceIconCache();
+    customServiceIconLoader = (_) async => ServiceIconData(
+      bytes: Uint8List.fromList(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16"/></svg>'
+            .codeUnits,
+      ),
+      isSvg: true,
+      hasTransparency: true,
+    );
+    addTearDown(() {
+      customServiceIconLoader = null;
+      clearServiceIconCache();
+    });
+
+    answer(
+      (params) => [
+        for (final name in params.names)
+          _item(
+            name,
+            ServiceProbeStatus.available,
+            delay: name == 'custom:gl' ? 25 : 99,
+          ),
+      ],
+    );
+    await tester.pumpWidget(
+      app(
+        settings: const AppSettingProps(
+          customServices: [
+            CustomService(
+              id: 'custom:gl',
+              name: 'GitLab',
+              url: 'https://new-gitlab.oits.su/',
+            ),
+          ],
+          serviceOrder: ['custom:gl'],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('G'), findsNothing);
+    expect(find.text('25 ms'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -559,8 +559,8 @@ class _ServiceBadge extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: Center(
-          child: switch (target.icon) {
-            final icon? => SvgPicture.asset(
+          child: switch (target) {
+            BuiltinServiceEntry(:final icon) => SvgPicture.asset(
               'assets/images/services/$icon.svg',
               width: size * _glyphShare,
               height: size * _glyphShare,
@@ -573,17 +573,164 @@ class _ServiceBadge extends StatelessWidget {
                         : colorScheme.onSurfaceVariant.opacity38),
               ),
             ),
-            null => GlyphIcon(
-              AppGlyphs.language,
+            CustomServiceEntry(:final service) => _CustomServiceIcon(
+              service: service,
               size: size * _glyphShare,
-              color:
+              ink:
                   ink ??
                   (enabled
                       ? colorScheme.onSurfaceVariant
                       : colorScheme.onSurfaceVariant.opacity38),
+              label: target.label,
             ),
           },
         ),
+      ),
+    );
+  }
+}
+
+const _grayscaleFilter = ColorFilter.matrix([
+  0.2126,
+  0.7152,
+  0.0722,
+  0,
+  0,
+  0.2126,
+  0.7152,
+  0.0722,
+  0,
+  0,
+  0.2126,
+  0.7152,
+  0.0722,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+]);
+
+class _CustomServiceIcon extends StatefulWidget {
+  const _CustomServiceIcon({
+    required this.service,
+    required this.size,
+    required this.ink,
+    required this.label,
+  });
+
+  final CustomService service;
+  final double size;
+  final Color ink;
+  final String label;
+
+  @override
+  State<_CustomServiceIcon> createState() => _CustomServiceIconState();
+}
+
+class _CustomServiceIconState extends State<_CustomServiceIcon> {
+  ServiceIconData? _icon;
+  var _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(_CustomServiceIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.service.url != widget.service.url ||
+        oldWidget.service.insecure != widget.service.insecure) {
+      _failed = false;
+      _load();
+    }
+  }
+
+  void _load() {
+    final cached = cachedServiceIcon(widget.service);
+    if (cached != null) {
+      _icon = cached;
+      return;
+    }
+    _icon = null;
+    final target = widget.service;
+    loadCustomServiceIcon(target).then((data) {
+      if (!mounted ||
+          target.url != widget.service.url ||
+          target.insecure != widget.service.insecure) {
+        return;
+      }
+      if (data != null) {
+        setState(() => _icon = data);
+      }
+    });
+  }
+
+  Widget _buildFallback() {
+    return IconTheme.merge(
+      data: IconThemeData(size: widget.size, color: widget.ink),
+      child: GroupMonogram(widget.label),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = _icon;
+    if (_failed || data == null) {
+      return _buildFallback();
+    }
+    if (data.isSvg) {
+      return SvgPicture.memory(
+        data.bytes,
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
+        colorFilter: ColorFilter.mode(widget.ink, BlendMode.srcIn),
+        errorBuilder: (_, _, _) => _buildFallback(),
+      );
+    }
+    if (data.hasTransparency) {
+      return Image.memory(
+        data.bytes,
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.contain,
+        color: widget.ink,
+        colorBlendMode: BlendMode.srcIn,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && !_failed) {
+              setState(() => _failed = true);
+            }
+          });
+          return _buildFallback();
+        },
+      );
+    }
+    return ColorFiltered(
+      colorFilter: _grayscaleFilter,
+      child: Image.memory(
+        data.bytes,
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && !_failed) {
+              setState(() => _failed = true);
+            }
+          });
+          return _buildFallback();
+        },
       ),
     );
   }
