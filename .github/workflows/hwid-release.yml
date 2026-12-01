@@ -38,6 +38,7 @@ env:
     optional patch/group-emoji-icon
     optional patch/proxies-tree
     optional patch/current-node-widget
+    optional patch/windows-resize-border
 
 jobs:
   check:
