@@ -437,6 +437,7 @@ jobs:
           import html
           import json
           import os
+          import re
           import urllib.request
           from pathlib import Path
 
@@ -445,10 +446,18 @@ jobs:
           tag = os.environ["TAG"]
           release_url = os.environ["RELEASE_URL"]
           run_url = os.environ["RUN_URL"]
-          limit = 50 * 1024 * 1024
+
+          def fmt_patch(line):
+              m = re.match(r"^-\s+applied:\s+`([^`]+)`\s+@\s+(\S+)$", line)
+              if m:
+                  return f"✅ <code>{html.escape(m.group(1))}</code> @ <code>{html.escape(m.group(2))}</code>"
+              m = re.match(r"^-\s+\*\*skipped \(conflict\):\*\*\s+`([^`]+)`\s+@\s+(\S+)$", line)
+              if m:
+                  return f"❌ <b>conflict:</b> <code>{html.escape(m.group(1))}</code> @ <code>{html.escape(m.group(2))}</code>"
+              return html.escape(line)
 
           patches = [
-              line.strip()
+              fmt_patch(line.strip())
               for line in Path("meta/patches.md").read_text().splitlines()
               if line.strip()
           ]
@@ -456,20 +465,20 @@ jobs:
               p for p in Path("dist").iterdir()
               if p.is_file() and not p.name.endswith("SHA256SUMS")
           )
-          oversized = [p for p in dist_files if p.stat().st_size > limit]
 
           lines = [
               f"<b>FlClash {html.escape(tag)}</b>",
               f'<a href="{html.escape(release_url)}">Release</a> · <a href="{html.escape(run_url)}">Build</a>',
               "",
-              *[html.escape(p) for p in patches],
+              *patches,
           ]
-          if oversized:
+          if dist_files:
               lines.append("")
-              lines.append("<b>Files &gt; 50 MB (download from Release):</b>")
-              for p in oversized:
+              lines.append("<b>Downloads:</b>")
+              dl_base = release_url.replace("/releases/tag/", "/releases/download/")
+              for p in dist_files:
                   size_mb = p.stat().st_size / (1024 * 1024)
-                  url = f"{release_url.replace('/releases/tag/', '/releases/download/')}/{p.name}"
+                  url = f"{dl_base}/{p.name}"
                   lines.append(f'• <a href="{html.escape(url)}">{html.escape(p.name)}</a> ({size_mb:.1f} MB)')
 
           payload = json.dumps({
@@ -486,12 +495,3 @@ jobs:
           with urllib.request.urlopen(req, timeout=30) as resp:
               print("sendMessage:", resp.status)
           PY
-          for f in dist/*; do
-            [ -f "$f" ] || continue
-            case "$f" in *SHA256SUMS) continue ;; esac
-            size=$(stat -c%s "$f")
-            if [ "$size" -le 52428800 ]; then
-              curl -fsS -F "chat_id=$TG_CHANNEL_ID" -F "document=@$f" \
-                "https://api.telegram.org/bot$TG_BOT_TOKEN/sendDocument" >/dev/null
-            fi
-          done
