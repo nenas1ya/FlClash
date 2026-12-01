@@ -11,30 +11,31 @@ use crate::api::window::{
 use std::cell::Cell;
 use std::collections::VecDeque;
 use std::ptr::null_mut;
-use std::sync::atomic::{AtomicPtr, Ordering};
+use std::sync::atomic::{AtomicIsize, AtomicPtr, Ordering};
 use std::sync::{mpsc, Mutex, OnceLock};
 use style::Style;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::{
     BeginPaint, EndPaint, FillRect, GetMonitorInfoW, GetStockObject, MonitorFromWindow,
-    BLACK_BRUSH, MONITORINFO, MONITOR_DEFAULTTONEAREST, PAINTSTRUCT,
+    ScreenToClient, BLACK_BRUSH, MONITORINFO, MONITOR_DEFAULTTONEAREST, PAINTSTRUCT,
 };
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::Threading::GetCurrentThreadId;
 use windows_sys::Win32::UI::HiDpi::{AdjustWindowRectExForDpi, GetDpiForWindow};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    DefWindowProcW, FindWindowExW, GetClientRect, GetCursorPos, GetWindowLongPtrW,
+    CallWindowProcW, DefWindowProcW, FindWindowExW, GetClientRect, GetCursorPos, GetWindowLongPtrW,
     GetWindowPlacement, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible, IsZoomed,
     KillTimer, MoveWindow, PostMessageW, RegisterWindowMessageW, SendMessageW, SetForegroundWindow,
-    SetTimer, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, GWL_STYLE, HTCAPTION,
-    HTCLIENT, HTTOP, HTTOPLEFT, HTTOPRIGHT, HWND_NOTOPMOST, HWND_TOP, HWND_TOPMOST, MINMAXINFO,
+    SetTimer, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWLP_WNDPROC, GWL_EXSTYLE, GWL_STYLE,
+    HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION, HTCLIENT, HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT,
+    HTTOPRIGHT, HTTRANSPARENT, HWND_NOTOPMOST, HWND_TOP, HWND_TOPMOST, MINMAXINFO,
     NCCALCSIZE_PARAMS, SC_CLOSE, SC_MAXIMIZE, SC_MINIMIZE, SC_MOVE, SC_RESTORE, SIZE_MAXIMIZED,
     SIZE_MINIMIZED, SIZE_RESTORED, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER,
     SWP_NOSIZE, SWP_NOZORDER, SW_HIDE, SW_MAXIMIZE, SW_NORMAL, SW_SHOW, SW_SHOWMINIMIZED,
     WINDOWPLACEMENT, WINDOWPOS, WM_CLOSE, WM_COPYDATA, WM_DESTROY, WM_GETMINMAXINFO, WM_NCACTIVATE,
     WM_NCCALCSIZE, WM_NCHITTEST, WM_PAINT, WM_SIZE, WM_SYSCOMMAND, WM_TIMER, WM_WINDOWPOSCHANGED,
-    WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_OVERLAPPEDWINDOW, WS_THICKFRAME,
+    WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_OVERLAPPEDWINDOW, WS_THICKFRAME,
 };
 
 const GEOMETRY_TIMER: usize = 0x5749_4E47;
@@ -43,6 +44,7 @@ const DEFAULT_DPI: f64 = 96.0;
 type Job = Box<dyn FnOnce() + Send>;
 
 static WINDOW: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
+static VIEW_WNDPROC: AtomicIsize = AtomicIsize::new(0);
 static JOBS: Mutex<VecDeque<Job>> = Mutex::new(VecDeque::new());
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -155,6 +157,7 @@ pub unsafe extern "C" fn flclash_window_message(
 ) -> bool {
     if message == WM_DESTROY {
         WINDOW.store(null_mut(), Ordering::Release);
+        VIEW_WNDPROC.store(0, Ordering::Release);
         lock_jobs().clear();
         return false;
     }
@@ -369,29 +372,14 @@ fn handle_message(
             Some(0)
         }
         WM_NCHITTEST => {
-            let border = state.top_border_height();
-            if border == 0 {
-                return None;
-            }
             let hit = unsafe { DefWindowProcW(hwnd, message, wparam, lparam) };
-            let point = POINT {
-                x: i32::from(lparam as u16 as i16),
-                y: i32::from((lparam >> 16) as u16 as i16),
-            };
-            let mut window: RECT = unsafe { std::mem::zeroed() };
-            unsafe { GetWindowRect(hwnd, &mut window) };
-            if hit != HTCLIENT as LRESULT || point.y >= window.top + border {
+            if hit != HTCLIENT as LRESULT {
                 return Some(hit);
             }
-            let corner = -frame_insets(hwnd, WS_OVERLAPPEDWINDOW, 0).left * 2;
-            let edge = if point.x < window.left + corner {
-                HTTOPLEFT
-            } else if point.x >= window.right - corner {
-                HTTOPRIGHT
-            } else {
-                HTTOP
-            };
-            Some(edge as LRESULT)
+            if let Some(edge) = hit_test_border(state, hwnd, lparam) {
+                return Some(edge as LRESULT);
+            }
+            Some(hit)
         }
         WM_CLOSE => {
             emit(WindowSignal::Close);
@@ -416,6 +404,83 @@ fn handle_message(
     }
 }
 
+fn hit_test_border(state: &State, hwnd: HWND, lparam: LPARAM) -> Option<i32> {
+    if hwnd.is_null()
+        || !state.style.get().title_bar_hidden
+        || state.full_screen.get()
+        || unsafe { IsZoomed(hwnd) } != 0
+    {
+        return None;
+    }
+    let sizable = unsafe { GetWindowLongPtrW(hwnd, GWL_STYLE) } as u32 & WS_THICKFRAME != 0;
+    if !sizable {
+        return None;
+    }
+    let mut point = POINT {
+        x: i32::from(lparam as u16 as i16),
+        y: i32::from((lparam >> 16) as u16 as i16),
+    };
+    let mut client: RECT = unsafe { std::mem::zeroed() };
+    unsafe {
+        if ScreenToClient(hwnd, &mut point) == 0 || GetClientRect(hwnd, &mut client) == 0 {
+            return None;
+        }
+    }
+    if point.x < 0 || point.y < 0 || point.x >= client.right || point.y >= client.bottom {
+        return None;
+    }
+    let grip = to_physical(5.0, dpi_scale(hwnd)).max(1);
+    let corner = grip * 2;
+    let left = point.x < grip;
+    let right = point.x >= client.right - grip;
+    let top = point.y < grip;
+    let bottom = point.y >= client.bottom - grip;
+    if !left && !right && !top && !bottom {
+        return None;
+    }
+    let near_left = point.x < corner;
+    let near_right = point.x >= client.right - corner;
+    let near_top = point.y < corner;
+    let near_bottom = point.y >= client.bottom - corner;
+    let edge = match (top, bottom, left, right) {
+        (true, _, true, _) | (true, _, _, _) if near_left => HTTOPLEFT,
+        (true, _, _, true) | (true, _, _, _) if near_right => HTTOPRIGHT,
+        (_, true, true, _) | (_, true, _, _) if near_left => HTBOTTOMLEFT,
+        (_, true, _, true) | (_, true, _, _) if near_right => HTBOTTOMRIGHT,
+        (_, _, true, _) if near_top => HTTOPLEFT,
+        (_, _, true, _) if near_bottom => HTBOTTOMLEFT,
+        (_, _, _, true) if near_top => HTTOPRIGHT,
+        (_, _, _, true) if near_bottom => HTBOTTOMRIGHT,
+        (true, _, _, _) => HTTOP,
+        (_, true, _, _) => HTBOTTOM,
+        (_, _, true, _) => HTLEFT,
+        (_, _, _, true) => HTRIGHT,
+        _ => return None,
+    };
+    Some(edge as i32)
+}
+
+unsafe extern "system" fn view_wnd_proc(
+    hwnd: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
+    if message == WM_NCHITTEST {
+        let parent = WINDOW.load(Ordering::Acquire);
+        if !parent.is_null() && STATE.with(|state| hit_test_border(state, parent, lparam).is_some())
+        {
+            return HTTRANSPARENT as LRESULT;
+        }
+    }
+    let prev = VIEW_WNDPROC.load(Ordering::Acquire);
+    if prev != 0 {
+        let proc: WNDPROC = std::mem::transmute(prev);
+        return CallWindowProcW(proc, hwnd, message, wparam, lparam);
+    }
+    DefWindowProcW(hwnd, message, wparam, lparam)
+}
+
 pub fn ensure_initialized() -> Result<(), String> {
     on_main(|state| {
         let hwnd = WINDOW.load(Ordering::Acquire);
@@ -429,6 +494,12 @@ pub fn ensure_initialized() -> Result<(), String> {
         }
         state.hwnd.set(hwnd);
         state.view.set(view);
+        if VIEW_WNDPROC.load(Ordering::Acquire) == 0 {
+            let prev = unsafe {
+                SetWindowLongPtrW(view, GWLP_WNDPROC, view_wnd_proc as *const () as isize)
+            };
+            VIEW_WNDPROC.store(prev, Ordering::Release);
+        }
         unsafe { ShowWindow(hwnd, SW_HIDE) };
         Ok(())
     })
