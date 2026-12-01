@@ -1,6 +1,10 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/features.dart';
+import 'package:fl_clash/features/ip_quality/labels.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/ip_quality.dart';
+import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -125,6 +129,16 @@ class ProxyCard extends ConsumerWidget {
           label: appLocalizations.addToLocalProxies,
           onPressed: () => _handleAddToLocalProxies(ref),
         ),
+      PopupMenuItem(
+        glyph: AppGlyphs.radar,
+        label: appLocalizations.checkIpQuality,
+        onPressed: () {
+          final effectiveName = ref
+              .read(realSelectedProxyStateProvider(proxy.name))
+              .proxyName;
+          ref.read(outboundIpProbeProvider.notifier).refresh([effectiveName]);
+        },
+      ),
     ];
   }
 
@@ -144,6 +158,10 @@ class ProxyCard extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
           color: context.colorScheme.onSurface.opacity80,
         );
+    final qualityDot = _QualityDot(
+      proxyName: proxy.name,
+      slot: measure.textHeight(AppTextStyle.footnote),
+    );
     final details = isLoose
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,7 +171,11 @@ class ProxyCard extends ConsumerWidget {
                 child: _ProxyDesc(proxy: proxy, style: typeStyle),
               ),
               const SizedBox(height: 6),
-              delayText,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [delayText, qualityDot],
+              ),
             ],
           )
         : SizedBox(
@@ -168,7 +190,11 @@ class ProxyCard extends ConsumerWidget {
                     text: Text(proxy.type, maxLines: 1, style: typeStyle),
                   ),
                 ),
-                delayText,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
+                  children: [qualityDot, delayText],
+                ),
               ],
             ),
           );
@@ -226,6 +252,59 @@ class ProxyCard extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _QualityDot extends ConsumerWidget {
+  const _QualityDot({required this.proxyName, required this.slot});
+
+  final String proxyName;
+  final double slot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final effectiveName = ref.watch(
+      realSelectedProxyStateProvider(
+        proxyName,
+      ).select((state) => state.proxyName),
+    );
+    final entry = ref.watch(
+      outboundIpProbeProvider.select((state) => state.entryOf(effectiveName)),
+    );
+    final ip = entry.value?.ip;
+    if (ip == null) {
+      if (entry.isLoading) {
+        return SizedBox.square(
+          dimension: slot * 0.75,
+          child: ActivityIndicator(size: slot * 0.75),
+        );
+      }
+      return const SizedBox.shrink();
+    }
+    final quality = ref.watch(ipQualityProvider(ip)).value;
+    if (quality == null) {
+      return const SizedBox.shrink();
+    }
+    final level = quality.level;
+    final color =
+        level.color(context) ?? context.colorScheme.onSurfaceVariant.opacity60;
+    return HoverTooltip(
+      message:
+          '${context.appLocalizations.ipQualityShort} ${level.label(context)}',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => showIpQualitySheet(context, ip: ip),
+        child: SizedBox.square(
+          dimension: slot,
+          child: Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              child: const SizedBox.square(dimension: 8),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
