@@ -146,6 +146,10 @@ class GroupMonogram extends StatelessWidget {
   static final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
   String get _mark {
+    final emoji = splitLeadingEmoji(name).emoji;
+    if (emoji != null) {
+      return emoji;
+    }
     final letter = _letter.firstMatch(name)?.group(0);
     if (letter != null) {
       return letter.toUpperCase();

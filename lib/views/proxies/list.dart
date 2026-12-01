@@ -605,7 +605,12 @@ class ListHeader extends ConsumerWidget {
               child: Row(
                 children: [
                   _GroupIcon(src: group.icon, name: groupName),
-                  Flexible(child: _GroupSummary(groupName: groupName)),
+                  Flexible(
+                    child: _GroupSummary(
+                      groupName: groupName,
+                      groupIcon: group.icon,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -736,19 +741,27 @@ class _GroupIcon extends ConsumerWidget {
   }
 }
 
-class _GroupSummary extends StatelessWidget {
-  const _GroupSummary({required this.groupName});
+class _GroupSummary extends ConsumerWidget {
+  const _GroupSummary({required this.groupName, required this.groupIcon});
 
   final String groupName;
+  final String groupIcon;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final iconStyle = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.iconStyle),
+    );
+    final displayName =
+        groupIcon.isEmpty && iconStyle != ProxiesIconStyle.hidden
+        ? splitLeadingEmoji(groupName).label
+        : groupName;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         EmojiText(
-          groupName,
+          displayName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyle.callout.of(context, emphasized: true),

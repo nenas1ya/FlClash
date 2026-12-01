@@ -229,3 +229,19 @@ String generateRandomSecret(int length) {
     ),
   );
 }
+
+final _leadingEmojiRegExp = RegExp(
+  r'^\s*((?:[\u{1F1E6}-\u{1F1FF}]{2})|(?:[0-9#*]\u{FE0F}?\u{20E3})|(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B50}\u{2B55}\u{203C}\u{2049}\u{2122}\u{2139}\u{2194}-\u{21AA}\u{24C2}\u{25AA}-\u{25FE}\u{2934}-\u{2935}\u{2B05}-\u{2B07}\u{3030}\u{303D}\u{3297}\u{3299}][\u{FE0F}\u{1F3FB}-\u{1F3FF}]?(?:\u{200D}[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2640}\u{2642}][\u{FE0F}\u{1F3FB}-\u{1F3FF}]?)*))(?:\s+(.*))?$',
+  unicode: true,
+);
+
+({String? emoji, String label}) splitLeadingEmoji(String text) {
+  final trimmed = text.trim();
+  final match = _leadingEmojiRegExp.firstMatch(trimmed);
+  if (match == null) {
+    return (emoji: null, label: text);
+  }
+  final emoji = match.group(1)!;
+  final rest = match.group(2)?.trim() ?? '';
+  return (emoji: emoji, label: rest.isEmpty ? trimmed : rest);
+}
