@@ -421,7 +421,17 @@ func TestRussianServicesAreRegistered(t *testing.T) {
 	for _, checker := range serviceCheckers {
 		names[checker.name] = true
 	}
-	for _, name := range []string{"gosuslugi", "sberbank", "vk", "yandex", "kinopoisk"} {
+	for _, name := range []string{
+		"gosuslugi",
+		"sberbank",
+		"tbank",
+		"alfabank",
+		"ozon",
+		"samokat",
+		"vk",
+		"yandex",
+		"kinopoisk",
+	} {
 		if !names[name] {
 			t.Errorf("no checker registered for %s", name)
 		}

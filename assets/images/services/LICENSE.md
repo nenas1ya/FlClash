@@ -15,4 +15,7 @@ search glyphs taken from FlClashX (https://github.com/pluralplay/FlClashX),
 because Simple Icons 13.0.0 carries none of them; they are generic marks, not
 reproductions of those brands' assets.
 
+The Ozon, T-Bank, Alfa-Bank and Samokat entries use original neutral geometric
+glyphs drawn for FlClash.
+
 Brand names and marks belong to their respective owners.

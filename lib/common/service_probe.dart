@@ -12,31 +12,43 @@ const routedOutbound = '';
 const probeErrorTimeout = 'timeout';
 
 /// [id] must match the checker name registered in core/service_check.go.
-enum ServiceTarget {
-  google('google', 'Google', 'google'),
-  github('github', 'GitHub', 'github'),
-  youtube('youtube', 'YouTube', 'youtube'),
-  chatgpt('chatgpt', 'ChatGPT', 'openai'),
-  claude('claude', 'Claude', 'claude'),
-  gemini('gemini', 'Gemini', 'gemini'),
-  netflix('netflix', 'Netflix', 'netflix'),
-  disneyPlus('disney-plus', 'Disney+', 'disneyplus'),
-  primeVideo('prime-video', 'Prime Video', 'primevideo'),
-  spotify('spotify', 'Spotify', 'spotify'),
-  tiktok('tiktok', 'TikTok', 'tiktok'),
-  discord('discord', 'Discord', 'discord'),
-  bilibili('bilibili', 'Bilibili', 'bilibili'),
-  gosuslugi('gosuslugi', 'Госуслуги', 'gosuslugi'),
-  sberbank('sberbank', 'Сбербанк', 'sberbank'),
-  vk('vk', 'VK', 'vk'),
-  yandex('yandex', 'Яндекс', 'yandex'),
-  kinopoisk('kinopoisk', 'Кинопоиск', 'kinopoisk');
+enum ServiceCategory { ai, google, banks, russian, streaming, other }
 
-  const ServiceTarget(this.id, this.label, this.icon);
+enum ServiceTarget {
+  google('google', 'Google', 'google', ServiceCategory.google),
+  github('github', 'GitHub', 'github', ServiceCategory.other),
+  youtube('youtube', 'YouTube', 'youtube', ServiceCategory.google),
+  chatgpt('chatgpt', 'ChatGPT', 'openai', ServiceCategory.ai),
+  claude('claude', 'Claude', 'claude', ServiceCategory.ai),
+  gemini('gemini', 'Gemini', 'gemini', ServiceCategory.ai),
+  netflix('netflix', 'Netflix', 'netflix', ServiceCategory.streaming),
+  disneyPlus('disney-plus', 'Disney+', 'disneyplus', ServiceCategory.streaming),
+  primeVideo(
+    'prime-video',
+    'Prime Video',
+    'primevideo',
+    ServiceCategory.streaming,
+  ),
+  spotify('spotify', 'Spotify', 'spotify', ServiceCategory.streaming),
+  tiktok('tiktok', 'TikTok', 'tiktok', ServiceCategory.streaming),
+  discord('discord', 'Discord', 'discord', ServiceCategory.other),
+  bilibili('bilibili', 'Bilibili', 'bilibili', ServiceCategory.streaming),
+  gosuslugi('gosuslugi', 'Госуслуги', 'gosuslugi', ServiceCategory.russian),
+  sberbank('sberbank', 'Сбербанк', 'sberbank', ServiceCategory.banks),
+  tbank('tbank', 'Т-Банк', 'tbank', ServiceCategory.banks),
+  alfabank('alfabank', 'Альфа-Банк', 'alfabank', ServiceCategory.banks),
+  ozon('ozon', 'Ozon', 'ozon', ServiceCategory.russian),
+  samokat('samokat', 'Самокат', 'samokat', ServiceCategory.russian),
+  vk('vk', 'VK', 'vk', ServiceCategory.russian),
+  yandex('yandex', 'Яндекс', 'yandex', ServiceCategory.russian),
+  kinopoisk('kinopoisk', 'Кинопоиск', 'kinopoisk', ServiceCategory.russian);
+
+  const ServiceTarget(this.id, this.label, this.icon, this.category);
 
   final String id;
   final String label;
   final String icon;
+  final ServiceCategory category;
 
   static ServiceTarget? byId(String id) {
     for (final target in values) {
