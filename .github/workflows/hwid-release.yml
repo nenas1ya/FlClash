@@ -37,6 +37,7 @@ env:
     optional patch/group-stats
     optional patch/group-emoji-icon
     optional patch/proxies-tree
+    optional patch/current-node-widget
 
 jobs:
   check:
