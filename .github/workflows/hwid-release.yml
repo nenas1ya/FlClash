@@ -1,6 +1,11 @@
 name: hwid-release
 
 on:
+  push:
+    branches:
+      - hwid-ci
+    paths:
+      - '.github/workflows/hwid-release.yml'
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
@@ -70,7 +75,7 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "signed=$HAS_KEYSTORE" >> "$GITHUB_OUTPUT"
-          if [ "$FORCE" != true ] && gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if [ "$GITHUB_EVENT_NAME" != push ] && [ "$FORCE" != true ] && gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
