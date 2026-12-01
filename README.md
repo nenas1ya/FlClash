@@ -40,6 +40,7 @@ Manual run: Actions → hwid-release → Run workflow. An upstream tag can be gi
 * `patch/windows-resize-border` - widen the invisible resize hit-test zone along all window edges on Windows
 * `patch/proxy-card-quality` - show IP quality dot with tooltip on proxy cards and add on-demand check action
 * `patch/custom-profile-update` - allow custom profiles imported from a URL to sync updates from that URL
+* `patch/proxies-delay-test-all` - add global delay test button in list/tree view and recurse into nested subgroups when testing a group
 
 Branches start from the upstream tag, one linear history per patch. Patches add new database columns when the database
 opens (`_addColumnIfMissing` in `beforeOpen`), not with a migration of their own: `schemaVersion` stays the upstream

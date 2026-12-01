@@ -46,6 +46,7 @@ env:
     optional patch/windows-resize-border
     optional patch/proxy-card-quality
     optional patch/custom-profile-update
+    optional patch/proxies-delay-test-all
 
 jobs:
   check:
