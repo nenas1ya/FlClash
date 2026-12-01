@@ -144,4 +144,41 @@ void main() {
     );
     expect(installedVersionName('0.9.4', builtTag: ''), '0.9.4');
   });
+
+  group('isNewerForkRelease', () {
+    test('detects a newer CI build on the same upstream tag', () {
+      expect(
+        isNewerForkRelease(
+          {'tag_name': 'v0.9.5', 'name': 'FlClash 0.9.5 + patches (#42)'},
+          installed: _v('v0.9.5'),
+          installedBuildNumber: '41',
+        ),
+        isTrue,
+      );
+      expect(
+        isNewerForkRelease(
+          {'tag_name': 'v0.9.5', 'body': 'Build: #42\n- applied: patch/x'},
+          installed: _v('v0.9.5'),
+          installedBuildNumber: '41',
+        ),
+        isTrue,
+      );
+      expect(
+        isNewerForkRelease(
+          {'tag_name': 'v0.9.5', 'name': 'FlClash 0.9.5 + patches (#42)'},
+          installed: _v('v0.9.5'),
+          installedBuildNumber: '42',
+        ),
+        isFalse,
+      );
+      expect(
+        isNewerForkRelease(
+          {'tag_name': 'v0.9.6', 'name': 'FlClash 0.9.6 + patches (#42)'},
+          installed: _v('v0.9.5'),
+          installedBuildNumber: '42',
+        ),
+        isTrue,
+      );
+    });
+  });
 }

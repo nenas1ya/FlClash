@@ -97,3 +97,39 @@ List<String> releaseTagsNewestFirst(Iterable<String> tags, ReleaseLine line) {
   ]..sort((a, b) => b.version.compareTo(a.version));
   return [for (final entry in versions) entry.tag];
 }
+
+final _forkBuildPattern = RegExp(r'\(#(\d+)\)|Build:\s*#(\d+)');
+
+int? forkBuildNumberOf(Map<String, dynamic> release) {
+  for (final field in [release['name'], release['body']]) {
+    if (field is String) {
+      final match = _forkBuildPattern.firstMatch(field);
+      final raw = match?.group(1) ?? match?.group(2);
+      if (raw != null) return int.tryParse(raw);
+    }
+  }
+  return null;
+}
+
+bool isNewerForkRelease(
+  Map<String, dynamic> release, {
+  required ReleaseVersion installed,
+  required String installedBuildNumber,
+}) {
+  final tag = release['tag_name'];
+  if (tag is! String) return false;
+  final remote = ReleaseVersion.tryParse(tag);
+  if (remote == null) return false;
+  final comparison = remote.compareTo(installed);
+  if (comparison > 0) return true;
+  if (comparison == 0) {
+    final remoteBuild = forkBuildNumberOf(release);
+    final installedBuild = int.tryParse(installedBuildNumber) ?? 0;
+    if (remoteBuild != null &&
+        installedBuild > 0 &&
+        remoteBuild > installedBuild) {
+      return true;
+    }
+  }
+  return false;
+}
