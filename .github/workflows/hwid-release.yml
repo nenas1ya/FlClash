@@ -40,6 +40,7 @@ env:
     optional patch/current-node-widget
     optional patch/windows-resize-border
     optional patch/proxy-card-quality
+    optional patch/custom-profile-update
 
 jobs:
   check:
