@@ -351,7 +351,7 @@ jobs:
             ln -s "/\${exe#\$pkgdir/}" "\$pkgdir/usr/bin/FlClash"
             for desktop in "\$pkgdir/usr/share/applications/"*.desktop; do
               if [ -f "\$desktop" ]; then
-                sed -i 's|^Exec=FlClash|Exec=flclash|' "\$desktop"
+                sed -i 's|^Exec=FlClash|Exec=env GDK_BACKEND=x11 flclash|' "\$desktop"
               fi
             done
           }
