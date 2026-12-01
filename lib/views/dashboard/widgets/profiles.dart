@@ -108,7 +108,7 @@ class ProfilesCard extends ConsumerWidget {
       (final text?, null) => Text(text, maxLines: 1, style: label),
       _ => null,
     };
-    final sync = profile != null && profile.type == ProfileType.url
+    final sync = profile != null && profile.canUpdate
         ? _SyncButton(profile: profile)
         : null;
     final nameRow = Row(

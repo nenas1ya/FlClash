@@ -161,6 +161,31 @@ class ProfilesAction extends _$ProfilesAction {
         ? ref.read(updatingKeysProvider.notifier).start(profile.updatingKey)
         : null;
     try {
+      if (profile.type == ProfileType.custom) {
+        if (profile.url.isEmpty) {
+          return;
+        }
+        final response = await request.getFileResponseForUrl(profile.url);
+        final bytes = decompressUnlabeled(response.data ?? Uint8List(0));
+        final config = await readCustomImport(profile.id, bytes);
+        if (ref.read(profilesProvider).getProfile(profile.id) == null) {
+          await clearEffect(profile.id);
+          return;
+        }
+        await importCustomProfile(profile.id, config);
+        ref
+            .read(profilesProvider.notifier)
+            .updateProfile(
+              profile.id,
+              (latest) => latest.copyWith(lastUpdateDate: DateTime.now()),
+            );
+        if (profile.id == ref.read(currentProfileIdProvider)) {
+          ref
+              .read(setupActionProvider.notifier)
+              .applyProfileDebounce(silence: true);
+        }
+        return;
+      }
       ref.read(profilesProvider.notifier).put(profile);
       final updated = await profile.update(
         validate: (path, key) => _core.validateProfile(path, key),
@@ -492,4 +517,9 @@ class ProfilesAction extends _$ProfilesAction {
       );
     }
   }
+}
+
+extension ProfileCanUpdateExt on Profile {
+  bool get canUpdate =>
+      type == ProfileType.url || (type == ProfileType.custom && url.isNotEmpty);
 }
