@@ -1,11 +1,11 @@
-name: hwid-release
+name: release
 
 on:
   push:
     branches:
-      - hwid-ci
+      - release
     paths:
-      - '.github/workflows/hwid-release.yml'
+      - '.github/workflows/release.yml'
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
@@ -22,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: hwid-release
+  group: release
   cancel-in-progress: false
 
 env:

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules for working on this fork. `hwid-ci` is the service branch (CI, README, this file). The code lives in `patch/*`
+Rules for working on this fork. `release` is the service branch (CI, README, this file). The code lives in `patch/*`
 branches that sit on an upstream tag; once a patch branch is checked out, upstream's own `AGENTS.md` and `.agents/`
 apply to the code, and this file adds what is specific to the fork.
 
@@ -12,8 +12,8 @@ apply to the code, and this file adds what is specific to the fork.
 - Commit as the repository owner, `nst <49988403+nenas1ya@users.noreply.github.com>`. Set it per repository
   (`git config --local user.name` / `user.email`), since an inherited global identity may be the agent's.
 - Conventional Commits in English (`feat(scope): ...`), the body says why and wraps at 72 columns. A commit on a patch
-  branch ends with a `Changelog:` line, as upstream's do. Commits on `hwid-ci` use `ci:` or `docs:`.
-- Land changes through a PR into the branch they belong to, squash-merged on `hwid-ci`. Merge only when the owner says
+  branch ends with a `Changelog:` line, as upstream's do. Commits on `release` use `ci:` or `docs:`.
+- Land changes through a PR into the branch they belong to, squash-merged on `release`. Merge only when the owner says
   so. Never force-push unless the owner asks for a history rewrite; then use `--force-with-lease` and check that the
   trees are unchanged.
 
@@ -21,8 +21,8 @@ apply to the code, and this file adds what is specific to the fork.
 
 - `patch/<name>` is one linear history from the upstream tag, one concern per branch. A patch built on another
   (`ru-dns` on `ru-apps`, `custom-import` on `profile-request-headers`) is listed after it in `PATCHES`.
-- A new patch: branch from the tag, commit, push, then a PR into `hwid-ci` that adds it to `PATCHES` in
-  `.github/workflows/hwid-release.yml` and to the README list. Mark it `required` only if no release may ship without
+- A new patch: branch from the tag, commit, push, then a PR into `release` that adds it to `PATCHES` in
+  `.github/workflows/release.yml` and to the README list. Mark it `required` only if no release may ship without
   it.
 - Before pushing, run the workflow's "Apply patches" step on the tag in a throwaway worktree: every patch must report
   `applied`.
