@@ -34,6 +34,8 @@ Manual run: Actions → hwid-release → Run workflow. An upstream tag can be gi
 * `patch/custom-import` - importing a config into a custom profile keeps the subscriptions' `header` and
   `override-expr` (built on top of `patch/profile-request-headers`)
 * `patch/group-stats` - url-test and fallback groups show how many proxies are up and down instead of the pick
+* `patch/group-emoji-icon` - use a leading group emoji as its icon monogram and strip it from the title
+* `patch/proxies-tree` - adaptive tree display mode for nested proxy groups (built on top of `patch/group-emoji-icon`)
 
 Branches start from the upstream tag, one linear history per patch. Patches add new database columns when the database
 opens (`_addColumnIfMissing` in `beforeOpen`), not with a migration of their own: `schemaVersion` stays the upstream

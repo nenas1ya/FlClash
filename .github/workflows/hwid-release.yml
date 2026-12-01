@@ -35,6 +35,8 @@ env:
     optional patch/default-rules
     optional patch/custom-import
     optional patch/group-stats
+    optional patch/group-emoji-icon
+    optional patch/proxies-tree
 
 jobs:
   check:
