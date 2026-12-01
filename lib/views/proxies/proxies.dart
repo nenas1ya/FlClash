@@ -114,14 +114,27 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
   }
 
   IconButtonData? _buildPrimaryAction() {
-    if (!_isTab) {
+    if (_isTab) {
+      final isDelayTesting = ref.watch(currentGroupDelayTestingProvider);
+      return IconButtonData(
+        glyph: AppGlyphs.bolt,
+        onPressed: () {
+          _proxiesTabKey.currentState?.delayTestCurrentGroup();
+        },
+        tooltip: context.appLocalizations.delayTest,
+        isLoading: isDelayTesting,
+      );
+    }
+    if (widget.picker) {
       return null;
     }
-    final isDelayTesting = ref.watch(currentGroupDelayTestingProvider);
+    final isDelayTesting = ref.watch(
+      delayTestingGroupsProvider.select((state) => state.isNotEmpty),
+    );
     return IconButtonData(
       glyph: AppGlyphs.bolt,
       onPressed: () {
-        _proxiesTabKey.currentState?.delayTestCurrentGroup();
+        ref.read(proxiesActionProvider.notifier).delayTestAllGroups();
       },
       tooltip: context.appLocalizations.delayTest,
       isLoading: isDelayTesting,

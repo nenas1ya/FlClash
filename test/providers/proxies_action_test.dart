@@ -631,6 +631,102 @@ void main() {
     );
 
     test(
+      'delayTestPageGroup recursively probes all nodes across nested subgroups',
+      () async {
+        when(() => core.testDelay(_delayTest(_testUrl))).thenAnswer(
+          (invocation) async => Delay(
+            name: (invocation.positionalArguments[0] as TestDelayParams)
+                .proxyName,
+            url: _testUrl,
+            value: 42,
+          ),
+        );
+        final container = _delayContainer(buildContainer);
+        container
+            .read(groupsProvider.notifier)
+            .update(
+              (_) => const [
+                Group(
+                  type: GroupType.Selector,
+                  name: 'Outer',
+                  now: 'SubA',
+                  all: [
+                    Proxy(name: 'SubA', type: 'Selector'),
+                    Proxy(name: 'SubB', type: 'URLTest'),
+                  ],
+                ),
+                Group(
+                  type: GroupType.Selector,
+                  name: 'SubA',
+                  now: 'A-01',
+                  all: [
+                    Proxy(name: 'A-01', type: 'ss'),
+                    Proxy(name: 'A-02', type: 'ss'),
+                  ],
+                ),
+                Group(
+                  type: GroupType.URLTest,
+                  name: 'SubB',
+                  now: 'B-01',
+                  all: [
+                    Proxy(name: 'B-01', type: 'ss'),
+                    Proxy(name: 'B-02', type: 'ss'),
+                  ],
+                ),
+              ],
+            );
+
+        await actionOf(container).delayTestPageGroup('Outer');
+
+        verify(() => core.testDelay(_delayTest(_testUrl, 'A-01'))).called(1);
+        verify(() => core.testDelay(_delayTest(_testUrl, 'A-02'))).called(1);
+        verify(() => core.testDelay(_delayTest(_testUrl, 'B-01'))).called(1);
+        verify(() => core.testDelay(_delayTest(_testUrl, 'B-02'))).called(1);
+        verifyNever(() => core.testDelay(_delayTest(_testUrl, 'SubA')));
+        verifyNever(() => core.testDelay(_delayTest(_testUrl, 'SubB')));
+      },
+    );
+
+    test('delayTestAllGroups probes all visible groups nodes', () async {
+      when(() => core.testDelay(_delayTest(_testUrl))).thenAnswer(
+        (invocation) async => Delay(
+          name:
+              (invocation.positionalArguments[0] as TestDelayParams).proxyName,
+          url: _testUrl,
+          value: 42,
+        ),
+      );
+      final container = _delayContainer(buildContainer);
+      container
+          .read(groupsProvider.notifier)
+          .update(
+            (_) => const [
+              Group(
+                type: GroupType.Selector,
+                name: 'Group1',
+                hidden: false,
+                all: [
+                  Proxy(name: 'HK-01', type: 'ss'),
+                  Proxy(name: 'HK-02', type: 'ss'),
+                ],
+              ),
+              Group(
+                type: GroupType.Selector,
+                name: 'Group2',
+                hidden: false,
+                all: [Proxy(name: 'JP-01', type: 'ss')],
+              ),
+            ],
+          );
+
+      await actionOf(container).delayTestAllGroups();
+
+      verify(() => core.testDelay(_delayTest(_testUrl, 'HK-01'))).called(1);
+      verify(() => core.testDelay(_delayTest(_testUrl, 'HK-02'))).called(1);
+      verify(() => core.testDelay(_delayTest(_testUrl, 'JP-01'))).called(1);
+    });
+
+    test(
       'a group tested away from the proxies page ignores its search',
       () async {
         when(() => core.testDelay(_delayTest(_testUrl))).thenAnswer(

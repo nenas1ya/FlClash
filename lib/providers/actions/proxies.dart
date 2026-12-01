@@ -318,15 +318,40 @@ class ProxiesAction extends _$ProxiesAction {
   }
 
   Future<void> delayTest(List<Proxy> proxies, [String? testUrl]) async {
-    await _runDelayTests([(proxies: proxies, testUrl: testUrl)]);
+    await _runDelayTests([
+      (proxies: proxies, testUrl: testUrl),
+    ], expandGroups: true);
     ref.read(sortNumProvider.notifier).add();
   }
 
   Future<void> delayTestGroups(List<Group> groups) async {
     await _runDelayTests([
       for (final group in groups) (proxies: group.all, testUrl: group.testUrl),
-    ]);
+    ], expandGroups: true);
     ref.read(sortNumProvider.notifier).add();
+  }
+
+  Future<void> delayTestAllGroups() async {
+    final query = ref.read(queryProvider(QueryTag.proxies));
+    final groups = ref.read(filterGroupsStateProvider(query)).value;
+    if (groups.isEmpty) {
+      return;
+    }
+    final testing = ref.read(delayTestingGroupsProvider.notifier);
+    final started = [
+      for (final group in groups)
+        if (testing.start(group.name)) group.name,
+    ];
+    if (started.isEmpty) {
+      return;
+    }
+    try {
+      await delayTestGroups(groups);
+    } finally {
+      for (final name in started) {
+        testing.stop(name);
+      }
+    }
   }
 
   Future<void> delayTestPageGroup(
@@ -355,44 +380,78 @@ class ProxiesAction extends _$ProxiesAction {
   }
 
   List<_DelayTestTarget> _resolveDelayTestTargets(
-    List<_DelayTestBatch> batches,
-  ) {
+    List<_DelayTestBatch> batches, {
+    bool expandGroups = false,
+  }) {
     final groups = ref.read(groupsProvider);
     final selectedMap = ref.read(
       currentProfileProvider.select((state) => state?.selectedMap ?? {}),
     );
     final seen = <String>{};
     final targets = <_DelayTestTarget>[];
+
+    void addLeaf(String proxyName, String testUrl) {
+      if (proxyName.isEmpty) {
+        return;
+      }
+      final key = delayTestKey(testUrl, proxyName);
+      if (!seen.add(key)) {
+        return;
+      }
+      targets.add(
+        _DelayTestTarget(proxyName: proxyName, testUrl: testUrl, key: key),
+      );
+    }
+
+    void collectGroup(
+      List<Proxy> proxies,
+      String fallbackTestUrl,
+      Set<String> visited,
+    ) {
+      for (final proxy in proxies) {
+        final subgroup = groups.getGroup(proxy.name);
+        if (subgroup != null) {
+          if (visited.add(subgroup.name)) {
+            final nextTestUrl = ref.read(
+              realTestUrlProvider(
+                subgroup.testUrl.takeFirstValid([fallbackTestUrl]),
+              ),
+            );
+            collectGroup(subgroup.all, nextTestUrl, visited);
+          }
+          continue;
+        }
+        addLeaf(proxy.name, fallbackTestUrl);
+      }
+    }
+
     for (final batch in batches) {
       final fallbackTestUrl = ref.read(realTestUrlProvider(batch.testUrl));
+      if (expandGroups) {
+        collectGroup(batch.proxies, fallbackTestUrl, <String>{});
+        continue;
+      }
       for (final proxy in batch.proxies) {
         final state = computeRealSelectedProxyState(
           proxy.name,
           groups: groups,
           selectedMap: selectedMap,
         );
-        if (state.proxyName.isEmpty) {
-          continue;
-        }
         final currentTestUrl = state.testUrl.takeFirstValid([fallbackTestUrl]);
-        final key = delayTestKey(currentTestUrl, state.proxyName);
-        if (!seen.add(key)) {
-          continue;
-        }
-        targets.add(
-          _DelayTestTarget(
-            proxyName: state.proxyName,
-            testUrl: currentTestUrl,
-            key: key,
-          ),
-        );
+        addLeaf(state.proxyName, currentTestUrl);
       }
     }
     return targets;
   }
 
-  Future<void> _runDelayTests(List<_DelayTestBatch> batches) async {
-    final targets = _resolveDelayTestTargets(batches);
+  Future<void> _runDelayTests(
+    List<_DelayTestBatch> batches, {
+    bool expandGroups = false,
+  }) async {
+    final targets = _resolveDelayTestTargets(
+      batches,
+      expandGroups: expandGroups,
+    );
     if (targets.isEmpty) {
       return;
     }
