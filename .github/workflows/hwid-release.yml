@@ -423,3 +423,75 @@ jobs:
             --title "FlClash ${TAG#v} + patches" \
             --notes-file ../notes.md \
             --latest
+
+      - name: Notify Telegram
+        continue-on-error: true
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHANNEL_ID: ${{ secrets.TG_CHANNEL_ID }}
+          RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.check.outputs.tag }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        if: env.TG_BOT_TOKEN != '' && env.TG_CHANNEL_ID != ''
+        run: |
+          python3 - <<'PY'
+          import html
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+
+          token = os.environ["TG_BOT_TOKEN"]
+          chat_id = os.environ["TG_CHANNEL_ID"]
+          tag = os.environ["TAG"]
+          release_url = os.environ["RELEASE_URL"]
+          run_url = os.environ["RUN_URL"]
+          limit = 50 * 1024 * 1024
+
+          patches = [
+              line.strip()
+              for line in Path("meta/patches.md").read_text().splitlines()
+              if line.strip()
+          ]
+          dist_files = sorted(
+              p for p in Path("dist").iterdir()
+              if p.is_file() and not p.name.endswith("SHA256SUMS")
+          )
+          oversized = [p for p in dist_files if p.stat().st_size > limit]
+
+          lines = [
+              f"<b>FlClash {html.escape(tag)}</b>",
+              f'<a href="{html.escape(release_url)}">Release</a> · <a href="{html.escape(run_url)}">Build</a>',
+              "",
+              *[html.escape(p) for p in patches],
+          ]
+          if oversized:
+              lines.append("")
+              lines.append("<b>Files &gt; 50 MB (download from Release):</b>")
+              for p in oversized:
+                  size_mb = p.stat().st_size / (1024 * 1024)
+                  url = f"{release_url.replace('/releases/tag/', '/releases/download/')}/{p.name}"
+                  lines.append(f'• <a href="{html.escape(url)}">{html.escape(p.name)}</a> ({size_mb:.1f} MB)')
+
+          payload = json.dumps({
+              "chat_id": chat_id,
+              "text": "\n".join(lines)[:4000],
+              "parse_mode": "HTML",
+              "disable_web_page_preview": True,
+          }).encode()
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=payload,
+              headers={"Content-Type": "application/json"},
+          )
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              print("sendMessage:", resp.status)
+          PY
+          for f in dist/*; do
+            [ -f "$f" ] || continue
+            case "$f" in *SHA256SUMS) continue ;; esac
+            size=$(stat -c%s "$f")
+            if [ "$size" -le 52428800 ]; then
+              curl -fsS -F "chat_id=$TG_CHANNEL_ID" -F "document=@$f" \
+                "https://api.telegram.org/bot$TG_BOT_TOKEN/sendDocument" >/dev/null
+            fi
+          done
