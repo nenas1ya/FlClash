@@ -726,6 +726,44 @@ void main() {
       verify(() => core.testDelay(_delayTest(_testUrl, 'JP-01'))).called(1);
     });
 
+    test('delayTestAllGroups probes nodes hidden by timeout filter', () async {
+      when(() => core.testDelay(_delayTest(_testUrl))).thenAnswer(
+        (invocation) async => Delay(
+          name:
+              (invocation.positionalArguments[0] as TestDelayParams).proxyName,
+          url: _testUrl,
+          value: 42,
+        ),
+      );
+      final container = _delayContainer(buildContainer);
+      container
+          .read(groupsProvider.notifier)
+          .update(
+            (_) => const [
+              Group(
+                type: GroupType.Selector,
+                name: 'Group1',
+                hidden: false,
+                all: [
+                  Proxy(name: 'HK-01', type: 'ss'),
+                  Proxy(name: 'HK-02', type: 'ss'),
+                ],
+              ),
+            ],
+          );
+      container
+          .read(delayDataSourceProvider.notifier)
+          .setDelay(const Delay(url: _testUrl, name: 'HK-02', value: -1));
+      container
+          .read(proxiesStyleSettingProvider.notifier)
+          .update((state) => state.copyWith(hideTimeoutProxies: true));
+
+      await actionOf(container).delayTestAllGroups();
+
+      verify(() => core.testDelay(_delayTest(_testUrl, 'HK-01'))).called(1);
+      verify(() => core.testDelay(_delayTest(_testUrl, 'HK-02'))).called(1);
+    });
+
     test(
       'a group tested away from the proxies page ignores its search',
       () async {

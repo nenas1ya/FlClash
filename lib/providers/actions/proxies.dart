@@ -332,8 +332,16 @@ class ProxiesAction extends _$ProxiesAction {
   }
 
   Future<void> delayTestAllGroups() async {
-    final query = ref.read(queryProvider(QueryTag.proxies));
-    final groups = ref.read(filterGroupsStateProvider(query)).value;
+    final searchQuery = SearchQuery(ref.read(queryProvider(QueryTag.proxies)));
+    final currentGroups = ref.read(currentGroupsStateProvider).value;
+    final groups = searchQuery.isEmpty
+        ? currentGroups
+        : [
+            for (final group in currentGroups)
+              if (group.all.where((p) => searchQuery.matches(p.searchFields))
+                  case final matched when matched.isNotEmpty)
+                group.copyWith(all: matched.toList()),
+          ];
     if (groups.isEmpty) {
       return;
     }
