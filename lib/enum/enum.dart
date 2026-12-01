@@ -472,6 +472,7 @@ enum DashboardWidget {
   serviceStatus,
   profiles,
   proxyGroups,
+  selectedNode,
   connectionStats,
   intranetIp,
   memoryInfo;
