@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/metacubex/http"
+	"github.com/metacubex/http/cookiejar"
 	"io"
 	"net"
 	"slices"
@@ -328,7 +329,8 @@ func runProbe(parent context.Context, req probeRequest) *ProbeResult {
 		IdleConnTimeout:     timeout,
 	}
 	defer transport.CloseIdleConnections()
-	client := &http.Client{Transport: transport}
+	jar, _ := cookiejar.New(nil)
+	client := &http.Client{Transport: transport, Jar: jar}
 	if req.noRedirect {
 		client.CheckRedirect = func(*http.Request, []*http.Request) error {
 			return http.ErrUseLastResponse
