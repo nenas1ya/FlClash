@@ -60,6 +60,7 @@ extension ProxiesTypeL10n on ProxiesType {
     return switch (this) {
       ProxiesType.tab => appLocalizations.tab,
       ProxiesType.list => appLocalizations.list,
+      ProxiesType.tree => appLocalizations.tree,
     };
   }
 }

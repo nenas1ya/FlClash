@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'tab.dart';
+import 'tree.dart';
 
 class ProxiesView extends ConsumerStatefulWidget {
   const ProxiesView({super.key, this.picker = false});
@@ -86,7 +87,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
         onSelected: (type) =>
             _updateStyle((state) => state.copyWith(cardType: type)),
       ),
-      if (style.type == ProxiesType.list)
+      if (style.type != ProxiesType.tab)
         _optionsMenuItem(
           glyph: AppGlyphs.iconTile,
           label: appLocalizations.iconStyle,
@@ -177,6 +178,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       body: switch (style.type) {
         ProxiesType.tab => _tabView,
         ProxiesType.list => const ProxiesListView(),
+        ProxiesType.tree => const ProxiesTreeView(),
       },
     );
   }
