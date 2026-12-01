@@ -39,6 +39,7 @@ env:
     optional patch/proxies-tree
     optional patch/current-node-widget
     optional patch/windows-resize-border
+    optional patch/proxy-card-quality
 
 jobs:
   check:
