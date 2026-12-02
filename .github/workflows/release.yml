@@ -47,6 +47,7 @@ env:
     optional patch/proxy-card-quality
     optional patch/custom-profile-update
     optional patch/proxies-delay-test-all
+    optional patch/proxy-service-check
 
 jobs:
   check:
@@ -258,7 +259,7 @@ jobs:
         run: |
           git apply --binary --cached "$RUNNER_TEMP/patches/combined.diff"
           git checkout -- .
-          sed "s/^version: .*/version: $VERSION/" pubspec.yaml > pubspec.yaml.tmp
+          sed "s/^version: .*/version: ${VERSION%%+*}+${{ github.run_number }}/" pubspec.yaml > pubspec.yaml.tmp
           mv pubspec.yaml.tmp pubspec.yaml
 
       - name: Setup Android signing
@@ -410,6 +411,7 @@ jobs:
             echo "Arch: \`sudo pacman -U flclash-hwid-*.pkg.tar.zst\`"
             echo
             echo "Built by $RUN_URL"
+            echo "Build: #${{ github.run_number }}"
           } > notes.md
           cd dist
           rm -f manifest.json ./*SHA256SUMS
@@ -421,7 +423,7 @@ jobs:
           gh release create "$TAG" * \
             -R "$GITHUB_REPOSITORY" \
             --target "${{ github.sha }}" \
-            --title "FlClash ${TAG#v} + patches" \
+            --title "FlClash ${TAG#v} + patches (#${{ github.run_number }})" \
             --notes-file ../notes.md \
             --latest
 
