@@ -18,7 +18,6 @@ import (
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/hub"
-	"github.com/metacubex/mihomo/hub/executor"
 	"github.com/metacubex/mihomo/hub/route"
 	authStore "github.com/metacubex/mihomo/listener/auth"
 	LC "github.com/metacubex/mihomo/listener/config"
@@ -109,11 +108,11 @@ func loadConfig(path string) (*config.Config, error) {
 	if err != nil {
 		return nil, err
 	}
-	cfg, err := executor.ParseWithBytes(buf)
+	raw, err := config.UnmarshalRawConfig(buf)
 	if err != nil {
 		return nil, err
 	}
-	return withPlatformLimits(cfg), nil
+	return parseAppConfig(raw)
 }
 
 func withPlatformLimits(cfg *config.Config) *config.Config {
@@ -130,10 +129,23 @@ func runningConfigPath() string {
 
 func loadSetupConfig(params *SetupParams) (*config.Config, error) {
 	path := runningConfigPath()
+	var cfg *config.Config
+	var err error
 	if params.Base != nil {
-		return loadConfigWithBase(params.Base, path)
+		cfg, err = loadConfigWithBase(params.Base, path)
+	} else {
+		cfg, err = loadConfig(path)
 	}
-	return loadConfig(path)
+	if err != nil {
+		return nil, err
+	}
+	// Install saved names before ApplyConfig can resume the tunnel.
+	for name, selected := range params.SelectedMap {
+		if route, ok := adapterAs[*quickRoute](cfg.Proxies[name]); ok {
+			route.ForceSet(selected)
+		}
+	}
+	return cfg, nil
 }
 
 func applyConfig(params *SetupParams) error {
