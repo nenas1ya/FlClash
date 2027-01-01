@@ -12,6 +12,7 @@ import 'package:fl_clash/providers/proxy_service_check.dart';
 
 import 'card.dart';
 import 'common.dart';
+import 'service_checks.dart';
 import 'unfold.dart';
 
 const _headerInset = 10.0;
@@ -629,11 +630,7 @@ class ListHeader extends ConsumerWidget {
                     .read(proxiesActionProvider.notifier)
                     .delayTestPageGroup(groupName);
               },
-              onServiceCheck: () {
-                ref
-                    .read(proxyServiceCheckProvider.notifier)
-                    .checkGroup(groupName);
-              },
+              onServiceCheck: () => showGroupChecks(context, ref, groupName),
               onToggle: () {
                 onChange(groupName);
               },
@@ -842,7 +839,7 @@ class _GroupActions extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: context.appLocalizations.serviceStatus,
-                  onPressed: isServiceChecking ? null : onServiceCheck,
+                  onPressed: onServiceCheck,
                   icon: isServiceChecking
                       ? const ActivityIndicator(size: 24)
                       : const GlyphIcon(AppGlyphs.checkDouble),

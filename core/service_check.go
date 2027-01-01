@@ -14,7 +14,7 @@ const (
 	// A sweep runs a few checks at a time so it cannot take every probe slot.
 	// It therefore runs in waves, and a rule like Disney+ spends several
 	// requests in sequence, so the run gets a multiple of the request budget.
-	serviceCheckConcurrency  = 4
+	serviceCheckConcurrency  = 3
 	serviceSweepBudgetFactor = 6
 
 	// Region markers sit deep inside these pages; endpoints that answer with a
@@ -62,11 +62,16 @@ type ServiceCheckItem struct {
 	Hits         []RouteHit `json:"hits,omitempty"`
 }
 
+type serviceClaimKey struct {
+	name  string
+	proxy string
+}
+
 var (
 	serviceCheckSlots = make(slots, serviceCheckConcurrency)
 
 	serviceClaimsMu sync.Mutex
-	serviceClaims   = map[string]*context.CancelFunc{}
+	serviceClaims   = map[serviceClaimKey]*context.CancelFunc{}
 )
 
 type serviceEnv struct {
@@ -129,8 +134,8 @@ func handleServiceCheck(params *ServiceCheckParams) []ServiceCheckItem {
 	defer cancel()
 
 	// Claimed before queueing, so a check waiting for a slot is cancelled the
-	// moment its service is asked again.
-	contexts, release := claimServices(ctx, wanted)
+	// moment the same service and outbound are asked again.
+	contexts, release := claimServices(ctx, params.ProxyName, wanted)
 	defer release()
 	var running sync.WaitGroup
 	for index, checker := range wanted {
@@ -174,9 +179,8 @@ func runServiceCheck(ctx context.Context, checker serviceChecker, proxyName stri
 	return item
 }
 
-// The host asks for a service again only once the older answer can no longer
-// be used, so a newer check cancels the older one and frees its probe slots.
-func claimServices(parent context.Context, checkers []serviceChecker) ([]context.Context, func()) {
+// An empty proxy is the rules-based route and owns a claim of its own.
+func claimServices(parent context.Context, proxy string, checkers []serviceChecker) ([]context.Context, func()) {
 	contexts := make([]context.Context, len(checkers))
 	claimed := make(map[string]context.Context, len(checkers))
 	var releases []func()
@@ -184,7 +188,7 @@ func claimServices(parent context.Context, checkers []serviceChecker) ([]context
 		ctx, ok := claimed[checker.name]
 		if !ok {
 			var release func()
-			ctx, release = claimService(parent, checker.name)
+			ctx, release = claimService(parent, serviceClaimKey{name: checker.name, proxy: proxy})
 			claimed[checker.name] = ctx
 			releases = append(releases, release)
 		}
@@ -197,20 +201,20 @@ func claimServices(parent context.Context, checkers []serviceChecker) ([]context
 	}
 }
 
-func claimService(parent context.Context, name string) (context.Context, func()) {
+func claimService(parent context.Context, key serviceClaimKey) (context.Context, func()) {
 	ctx, cancel := context.WithCancel(parent)
 	claim := &cancel
 	serviceClaimsMu.Lock()
-	if previous := serviceClaims[name]; previous != nil {
+	if previous := serviceClaims[key]; previous != nil {
 		(*previous)()
 	}
-	serviceClaims[name] = claim
+	serviceClaims[key] = claim
 	serviceClaimsMu.Unlock()
 	return ctx, func() {
 		cancel()
 		serviceClaimsMu.Lock()
-		if serviceClaims[name] == claim {
-			delete(serviceClaims, name)
+		if serviceClaims[key] == claim {
+			delete(serviceClaims, key)
 		}
 		serviceClaimsMu.Unlock()
 	}

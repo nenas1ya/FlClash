@@ -1235,5 +1235,8 @@
   "selectHttpRequestHint": "这里会显示它的请求、响应和耗时",
   "httpConditionShows": "将筛出 {count} 个请求",
   "httpConditionValuesIn": "当前请求里的{field}",
-  "httpConditionTip": "同一字段的条件满足其一即可，不同字段的都要满足。"
+  "httpConditionTip": "同一字段的条件满足其一即可，不同字段的都要满足。",
+  "serviceQuickCheck": "检查最多三个节点",
+  "serviceCheckNodes": "检查全部节点",
+  "serviceRegionMismatch": "地区不符"
 }

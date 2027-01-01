@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/mixin.dart';
 import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/common/task_pool.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,11 +12,33 @@ import 'routed_probe.dart';
 
 part 'generated/service_status.g.dart';
 
+class _NodeRoute extends RouteState {
+  const _NodeRoute(this.name);
+  final String name;
+}
+
 @Riverpod(keepAlive: true)
 class ServiceStatus extends _$ServiceStatus
     with RoutedProbe<ServiceTarget, ServiceCheck> {
   @override
   RoutedProbeState<ServiceTarget, ServiceCheck> build() => buildProbe();
+
+  final _nodePool = TaskPool(3);
+
+  Future<ServiceCheck?> checkNode(
+    String name,
+    String id, {
+    required bool Function() active,
+  }) {
+    return _nodePool.run(() async {
+      if (!ref.mounted || !active()) return null;
+      final targets = ref.read(enabledServiceTargetsProvider);
+      final target = targets.where((entry) => entry.id == id).firstOrNull;
+      if (target == null) return null;
+      final results = await probe(target, _NodeRoute(name));
+      return results[target]?.value;
+    });
+  }
 
   @override
   bool get recheckFailures => true;
@@ -32,7 +55,10 @@ class ServiceStatus extends _$ServiceStatus
   ) async {
     final checks = await checkServices(
       ref.read(coreHandlerProvider),
-      proxyName: route.proxied ? '' : directOutbound,
+      proxyName: switch (route) {
+        _NodeRoute(:final name) => name,
+        _ => route.proxied ? routedOutbound : directOutbound,
+      },
       targets: [target],
     );
     final check = checks[target];

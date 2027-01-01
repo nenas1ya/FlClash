@@ -1235,5 +1235,8 @@
   "selectHttpRequestHint": "Aquí aparecerán su solicitud, su respuesta y sus tiempos",
   "httpConditionShows": "Solicitudes mostradas: {count}",
   "httpConditionValuesIn": "{field} en la lista",
-  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas."
+  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.",
+  "serviceQuickCheck": "Comprobar hasta tres nodos",
+  "serviceCheckNodes": "Comprobar todos los nodos",
+  "serviceRegionMismatch": "Región distinta"
 }

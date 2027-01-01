@@ -1421,5 +1421,8 @@
       }
     }
   },
-  "httpConditionTip": "Conditions on one field match any of them, on different fields all."
+  "httpConditionTip": "Conditions on one field match any of them, on different fields all.",
+  "serviceQuickCheck": "Check up to three nodes",
+  "serviceCheckNodes": "Check all nodes",
+  "serviceRegionMismatch": "Different region"
 }

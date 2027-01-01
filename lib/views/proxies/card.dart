@@ -419,12 +419,13 @@ class _ProxyServiceFailures extends ConsumerWidget {
         proxyName,
       ).select((state) => state.proxyName),
     );
-    final failures = ref.watch(
-      proxyServiceCheckProvider.select(
-        (state) => state.failuresOf(effectiveName),
-      ),
+    final checks = ref.watch(
+      proxyServiceCheckProvider.select((state) => state.results[effectiveName]),
     );
-    if (failures.isEmpty) {
+    final failures = checks?.values
+        .where((result) => !result.available && result.target.icon != null)
+        .map((result) => result.target);
+    if (failures == null || failures.isEmpty) {
       return const SizedBox.shrink();
     }
     final shown = failures.take(_maxIcons).toList();
