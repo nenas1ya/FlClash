@@ -1238,5 +1238,14 @@
   "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.",
   "serviceQuickCheck": "Comprobar hasta tres nodos",
   "serviceCheckNodes": "Comprobar todos los nodos",
-  "serviceRegionMismatch": "Región distinta"
+  "serviceRegionMismatch": "Región distinta",
+  "quickRoutes": "Rutas",
+  "mainRoute": "Principal",
+  "followMain": "Usar ruta principal",
+  "manualRoute": "Manual",
+  "routeGone": "Nodo ausente",
+  "routeChoose": "Elegir un nodo",
+  "routeSearch": "Buscar por bandera, país, proveedor o nombre",
+  "routeStrict": "Si el nodo desaparece, el tráfico de esta ruta se bloqueará hasta que vuelva o elijas otra ruta.",
+  "allRouteGroups": "Todos los grupos"
 }

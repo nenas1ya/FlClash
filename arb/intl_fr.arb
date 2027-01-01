@@ -1238,5 +1238,14 @@
   "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.",
   "serviceQuickCheck": "Vérifier jusqu’à trois nœuds",
   "serviceCheckNodes": "Vérifier tous les nœuds",
-  "serviceRegionMismatch": "Autre région"
+  "serviceRegionMismatch": "Autre région",
+  "quickRoutes": "Itinéraires",
+  "mainRoute": "Principal",
+  "followMain": "Suivre le principal",
+  "manualRoute": "Manuel",
+  "routeGone": "Nœud introuvable",
+  "routeChoose": "Choisir un nœud",
+  "routeSearch": "Rechercher par drapeau, pays, fournisseur ou nom",
+  "routeStrict": "Si le nœud disparaît, le trafic de cet itinéraire est bloqué jusqu’à son retour ou au choix d’un autre itinéraire.",
+  "allRouteGroups": "Tous les groupes"
 }

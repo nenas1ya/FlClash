@@ -92,6 +92,7 @@ class ProxiesAction extends _$ProxiesAction {
   }
 
   void changeProxyDebounce(String groupName, String proxyName) {
+    final profileId = ref.read(currentProfileIdProvider);
     _pendingSelectedRollback.putIfAbsent(
       groupName,
       () => _currentSelectedName(groupName),
@@ -103,6 +104,10 @@ class ProxiesAction extends _$ProxiesAction {
       String groupName,
       String proxyName,
     ) async {
+      if (profileId != ref.read(currentProfileIdProvider)) {
+        _pendingSelectedRollback.remove(groupName);
+        return;
+      }
       await changeProxy(groupName: groupName, proxyName: proxyName);
       updateGroupsDebounce();
     }, args: [groupName, proxyName]);
@@ -175,19 +180,28 @@ class ProxiesAction extends _$ProxiesAction {
     _scheduleDelayFlush();
   }
 
-  Future<void> changeProxy({
+  Future<bool> changeProxy({
     required String groupName,
     required String proxyName,
   }) async {
+    debouncer.cancel((FunctionTag.changeProxy, groupName));
     final profilesAction = ref.read(profilesActionProvider.notifier);
     final rollbackName =
         _pendingSelectedRollback.remove(groupName) ??
         _currentSelectedName(groupName);
     profilesAction.updateCurrentSelectedMap(groupName, proxyName);
+    final quick =
+        ref.read(groupsProvider).getGroup(groupName)?.quickRoute == true;
+    final profileId = ref.read(currentProfileIdProvider);
     final ChangeProxyResult result;
     try {
       result = await _core.changeProxy(
-        ChangeProxyParams(groupName: groupName, proxyName: proxyName),
+        ChangeProxyParams(
+          groupName: groupName,
+          proxyName: proxyName,
+          closeGroupConnections:
+              quick && ref.read(appSettingProvider).closeConnections,
+        ),
       );
       if (result.message.isNotEmpty) {
         throw MessageException(result.message);
@@ -197,18 +211,22 @@ class ProxiesAction extends _$ProxiesAction {
         'changeProxy($groupName -> $proxyName) failed: $error',
         logLevel: coreFailureLogLevel(error),
       );
-      profilesAction.updateCurrentSelectedMap(groupName, rollbackName);
+      if (ref.read(currentProfileIdProvider) == profileId &&
+          _currentSelectedName(groupName) == proxyName) {
+        profilesAction.updateCurrentSelectedMap(groupName, rollbackName);
+      }
       dialogs.showBanner(
         currentAppLocalizations.changeProxyFailedTip,
         level: BannerLevel.error,
       );
-      return;
+      return false;
     }
+    if (result.scoped) updateGroupsDebounce();
     if (!result.changed) {
-      return;
+      return true;
     }
     try {
-      if (ref.read(appSettingProvider).closeConnections) {
+      if (!result.scoped && ref.read(appSettingProvider).closeConnections) {
         await _core.closeConnections();
       } else {
         await _core.resetConnections();
@@ -221,6 +239,7 @@ class ProxiesAction extends _$ProxiesAction {
     }
     // After the reset, which closes the probes out through the tunnel too.
     ref.read(routeTrackerProvider.notifier).markPicked();
+    return true;
   }
 
   Future<void> updateProvider(

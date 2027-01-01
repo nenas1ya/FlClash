@@ -220,6 +220,37 @@ void main() {
       when(core.resetConnections).thenAnswer((_) async => true);
     });
 
+    test(
+      'quick routes request only their own session reset and refresh DNS',
+      () async {
+        final container = buildContainer(profile: _selectedProfile('HK-00'));
+        container.read(groupsProvider.notifier).value = const [
+          Group(type: GroupType.Selector, name: 'Gemini', quickRoute: true),
+        ];
+        container.read(appSettingProvider.notifier).value =
+            const AppSettingProps(closeConnections: true);
+        when(() => core.changeProxy(any())).thenAnswer(
+          (_) async => const ChangeProxyResult(changed: true, scoped: true),
+        );
+        final action = actionOf(container);
+        await action.changeProxy(groupName: 'Gemini', proxyName: 'US-b');
+        verify(
+          () => core.changeProxy(
+            const ChangeProxyParams(
+              groupName: 'Gemini',
+              proxyName: 'US-b',
+              closeGroupConnections: true,
+            ),
+          ),
+        ).called(1);
+        expect(container.read(selectedMapProvider)['Gemini'], 'US-b');
+        expect(container.read(selectedMapProvider)['Proxy'], 'HK-00');
+        verifyNever(core.closeConnections);
+        verify(core.resetConnections).called(1);
+        debouncer.cancel(FunctionTag.updateGroups);
+      },
+    );
+
     test('closes connections when enabled', () async {
       final container = runningContainer();
       container.read(appSettingProvider.notifier).value = const AppSettingProps(

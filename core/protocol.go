@@ -244,11 +244,13 @@ type RuleSetInfo struct {
 }
 
 type ChangeProxyParams struct {
-	GroupName string `json:"group-name"`
-	ProxyName string `json:"proxy-name"`
+	CloseGroupConnections bool   `json:"closeGroupConnections"`
+	GroupName             string `json:"group-name"`
+	ProxyName             string `json:"proxy-name"`
 }
 
 type ChangeProxyResult struct {
+	Scoped  bool   `json:"scoped,omitempty"`
 	Message string `json:"message"`
 	Changed bool   `json:"changed"`
 }

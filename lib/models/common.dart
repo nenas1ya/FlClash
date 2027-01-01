@@ -614,6 +614,7 @@ abstract class Group with _$Group {
     @Default([]) List<Proxy> all,
     String? now,
     bool? hidden,
+    @Default(false) bool quickRoute,
     String? testUrl,
     @Default('') String icon,
     required String name,
@@ -635,6 +636,7 @@ extension GroupExt on Group {
   String get realNow => now ?? '';
 
   String getCurrentSelectedName(String proxyName) {
+    if (quickRoute && realNow.isNotEmpty) return realNow;
     if (type.isComputedSelected) {
       return realNow.isNotEmpty ? realNow : proxyName;
     }

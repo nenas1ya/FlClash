@@ -432,6 +432,7 @@ abstract class ChangeProxyParams with _$ChangeProxyParams {
   const factory ChangeProxyParams({
     @JsonKey(name: 'group-name') required String groupName,
     @JsonKey(name: 'proxy-name') required String proxyName,
+    @Default(false) bool closeGroupConnections,
   }) = _ChangeProxyParams;
 
   factory ChangeProxyParams.fromJson(Map<String, Object?> json) =>
@@ -443,6 +444,7 @@ abstract class ChangeProxyResult with _$ChangeProxyResult {
   const factory ChangeProxyResult({
     @Default('') String message,
     @Default(false) bool changed,
+    @Default(false) bool scoped,
   }) = _ChangeProxyResult;
 
   factory ChangeProxyResult.fromJson(Map<String, Object?> json) =>

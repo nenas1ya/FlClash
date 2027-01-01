@@ -17,6 +17,7 @@ import (
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/log"
 	"github.com/metacubex/mihomo/tunnel"
+	"github.com/metacubex/mihomo/tunnel/statistic"
 )
 
 const globalProxyName = "GLOBAL"
@@ -199,7 +200,11 @@ func handleChangeProxy(params *ChangeProxyParams) *ChangeProxyResult {
 	}
 	changed := selector.Now() != before
 	refreshRouteLocked(routeUnchanged)
-	return &ChangeProxyResult{Changed: changed}
+	_, scoped := selector.(*quickRoute)
+	if changed && scoped && params.CloseGroupConnections {
+		closeRouteConnections(params.GroupName, statistic.DefaultManager.Range)
+	}
+	return &ChangeProxyResult{Changed: changed, Scoped: scoped}
 }
 
 func patchSelectGroup(mapping map[string]string) {

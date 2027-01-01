@@ -1238,5 +1238,14 @@
   "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。",
   "serviceQuickCheck": "最大3つのノードを確認",
   "serviceCheckNodes": "全ノードを確認",
-  "serviceRegionMismatch": "地域が異なります"
+  "serviceRegionMismatch": "地域が異なります",
+  "quickRoutes": "ルート",
+  "mainRoute": "メイン",
+  "followMain": "メインに従う",
+  "manualRoute": "手動",
+  "routeGone": "ノードが見つかりません",
+  "routeChoose": "ノードを選択",
+  "routeSearch": "国旗、国、プロバイダー、名前で検索",
+  "routeStrict": "ノードがなくなると、復帰するか別のルートを選択するまで、このルートの通信をブロックします。",
+  "allRouteGroups": "すべてのグループ"
 }

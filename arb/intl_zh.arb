@@ -1238,5 +1238,14 @@
   "httpConditionTip": "同一字段的条件满足其一即可，不同字段的都要满足。",
   "serviceQuickCheck": "检查最多三个节点",
   "serviceCheckNodes": "检查全部节点",
-  "serviceRegionMismatch": "地区不符"
+  "serviceRegionMismatch": "地区不符",
+  "quickRoutes": "路由",
+  "mainRoute": "主路由",
+  "followMain": "跟随主路由",
+  "manualRoute": "手动",
+  "routeGone": "节点已消失",
+  "routeChoose": "选择节点",
+  "routeSearch": "按国旗、国家、提供商或名称搜索",
+  "routeStrict": "节点消失后，此路由的流量将被阻止，直到节点恢复或选择其他路由。",
+  "allRouteGroups": "所有策略组"
 }
