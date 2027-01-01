@@ -1235,5 +1235,8 @@
   "selectHttpRequestHint": "Здесь появятся запрос, ответ и время",
   "httpConditionShows": "Останется запросов: {count}",
   "httpConditionValuesIn": "{field} в списке",
-  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и»."
+  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и».",
+  "serviceQuickCheck": "Проверить до трёх нод",
+  "serviceCheckNodes": "Проверить все ноды",
+  "serviceRegionMismatch": "Другой регион"
 }

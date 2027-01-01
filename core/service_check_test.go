@@ -175,7 +175,7 @@ func waitForClaim(t *testing.T, name string) {
 	deadline := time.Now().Add(2 * time.Second)
 	for {
 		serviceClaimsMu.Lock()
-		claimed := serviceClaims[name] != nil
+		claimed := serviceClaims[serviceClaimKey{name: name}] != nil
 		serviceClaimsMu.Unlock()
 		if claimed {
 			return
@@ -284,6 +284,59 @@ func TestHandleServiceCheckHandsTheCancelledCheckSlotToItsReplacement(t *testing
 		handleServiceCheck(&ServiceCheckParams{Names: []string{checker.name}, Timeout: 5000})
 	}
 	older.Wait()
+}
+
+func TestServiceChecksIsolateOutbounds(t *testing.T) {
+	entered := make(chan string, 4)
+	finish := make(chan struct{})
+	withServiceCheckers(t, serviceChecker{name: "spotify", check: func(env serviceEnv) ServiceCheckItem {
+		entered <- env.proxyName
+		select {
+		case <-env.ctx.Done():
+			return ServiceCheckItem{Status: serviceFailed}
+		case <-finish:
+			return ServiceCheckItem{Status: serviceAvailable}
+		}
+	}})
+	var waiting sync.WaitGroup
+	for _, proxy := range []string{"a", "b", "c", ""} {
+		waiting.Add(1)
+		go func() {
+			defer waiting.Done()
+			items := handleServiceCheck(&ServiceCheckParams{ProxyName: proxy, Names: []string{"spotify"}, Timeout: 1000})
+			if items[0].Status != serviceAvailable {
+				t.Errorf("check through %q cancelled by a different outbound", proxy)
+			}
+		}()
+		select {
+		case <-entered:
+		case <-time.After(2 * time.Second):
+			close(finish)
+			waiting.Wait()
+			t.Fatal("parallel check did not start")
+		}
+	}
+	close(finish)
+	waiting.Wait()
+}
+
+func TestServiceClaimReplacementOnlyCancelsItsPair(t *testing.T) {
+	key := serviceClaimKey{name: "spotify", proxy: "a"}
+	other, stop := claimService(t.Context(), serviceClaimKey{name: "spotify", proxy: "b"})
+	defer stop()
+	old, release := claimService(t.Context(), key)
+	defer release()
+	current, done := claimService(t.Context(), key)
+	defer done()
+	if old.Err() == nil || current.Err() != nil || other.Err() != nil {
+		t.Fatal("only the older Spotify check on a should be cancelled")
+	}
+	release()
+	_, last := claimService(t.Context(), key)
+	defer last()
+	if current.Err() == nil || other.Err() != nil {
+		t.Fatal("releasing an old claim lost the replacement or cancelled another node")
+	}
 }
 
 func TestHandleServiceCheckRetriesATimeoutOnce(t *testing.T) {
