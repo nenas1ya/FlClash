@@ -194,7 +194,7 @@ class ProxyServiceCheckNotifier extends Notifier<ProxyServiceCheckState> {
 
   void _releaseIfIdle() {
     if (_runs.isNotEmpty || _expiry != null) return;
-    _tracker?.detach();
+    _tracker?.detachDeferred();
     _tracker = null;
   }
 

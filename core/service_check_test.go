@@ -287,7 +287,13 @@ func TestHandleServiceCheckHandsTheCancelledCheckSlotToItsReplacement(t *testing
 }
 
 func TestServiceChecksIsolateOutbounds(t *testing.T) {
-	entered := make(chan string, 4)
+	t.Run("three nodes", func(t *testing.T) { checkOutbounds(t, []string{"a", "b", "c"}) })
+	t.Run("including rules", func(t *testing.T) { checkOutbounds(t, []string{"a", "", "c"}) })
+}
+
+func checkOutbounds(t *testing.T, proxies []string) {
+	t.Helper()
+	entered := make(chan string, len(proxies))
 	finish := make(chan struct{})
 	withServiceCheckers(t, serviceChecker{name: "spotify", check: func(env serviceEnv) ServiceCheckItem {
 		entered <- env.proxyName
@@ -299,7 +305,7 @@ func TestServiceChecksIsolateOutbounds(t *testing.T) {
 		}
 	}})
 	var waiting sync.WaitGroup
-	for _, proxy := range []string{"a", "b", "c", ""} {
+	for _, proxy := range proxies {
 		waiting.Add(1)
 		go func() {
 			defer waiting.Done()

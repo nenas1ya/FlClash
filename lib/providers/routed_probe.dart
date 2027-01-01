@@ -112,9 +112,6 @@ mixin RoutedProbe<K, V>
   Future<Map<K, ProbeAnswer<V>>> probe(K target, RouteState route);
 
   @protected
-  TaskPool? get probePool => null;
-
-  @protected
   bool isFailure(V value) => false;
 
   @protected
@@ -339,15 +336,7 @@ mixin RoutedProbe<K, V>
   Future<void> _run(K target, RouteState route, int run) async {
     var answers = <K, ProbeAnswer<V>>{};
     try {
-      final pool = probePool;
-      answers = pool == null
-          ? await probe(target, route)
-          : await pool.run(() async {
-              if (!ref.mounted || _inFlight[target] != run) {
-                return <K, ProbeAnswer<V>>{};
-              }
-              return probe(target, route);
-            });
+      answers = await probe(target, route);
     } catch (error) {
       commonPrint.log(
         'probe failed: $error',

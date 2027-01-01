@@ -14,7 +14,7 @@ const (
 	// A sweep runs a few checks at a time so it cannot take every probe slot.
 	// It therefore runs in waves, and a rule like Disney+ spends several
 	// requests in sequence, so the run gets a multiple of the request budget.
-	serviceCheckConcurrency  = 4
+	serviceCheckConcurrency  = 3
 	serviceSweepBudgetFactor = 6
 
 	// Region markers sit deep inside these pages; endpoints that answer with a

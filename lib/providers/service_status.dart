@@ -23,15 +23,14 @@ class ServiceStatus extends _$ServiceStatus
   @override
   RoutedProbeState<ServiceTarget, ServiceCheck> build() => buildProbe();
 
-  @override
-  final TaskPool probePool = TaskPool(3);
+  final _nodePool = TaskPool(3);
 
   Future<ServiceCheck?> checkNode(
     String name,
     String id, {
     required bool Function() active,
   }) {
-    return probePool.run(() async {
+    return _nodePool.run(() async {
       if (!ref.mounted || !active()) return null;
       final targets = ref.read(enabledServiceTargetsProvider);
       final target = targets.where((entry) => entry.id == id).firstOrNull;
