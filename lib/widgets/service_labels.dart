@@ -1,7 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:prism_ui/context.dart';
 
 String serviceStatusLabel(BuildContext context, ServiceProbeStatus status) {
   final localizations = context.appLocalizations;
