@@ -1581,5 +1581,14 @@
   "serviceDashboardCount": "Servicios en el panel",
   "serviceQuickCheck": "Comprobar hasta tres nodos",
   "serviceCheckNodes": "Comprobar todos los nodos",
-  "serviceRegionMismatch": "Región distinta"
+  "serviceRegionMismatch": "Región distinta",
+  "quickRoutes": "Rutas",
+  "mainRoute": "Principal",
+  "followMain": "Usar ruta principal",
+  "manualRoute": "Manual",
+  "routeGone": "Nodo ausente",
+  "routeChoose": "Elegir un nodo",
+  "routeSearch": "Buscar por bandera, país, proveedor o nombre",
+  "routeStrict": "Si desaparece el nodo, Concord puede elegir otra salida. Comprueba la ruta tras actualizar la suscripción.",
+  "allRouteGroups": "Todos los grupos"
 }

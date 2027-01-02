@@ -1581,5 +1581,14 @@
   "serviceDashboardCount": "Services sur le tableau de bord",
   "serviceQuickCheck": "Vérifier jusqu’à trois nœuds",
   "serviceCheckNodes": "Vérifier tous les nœuds",
-  "serviceRegionMismatch": "Autre région"
+  "serviceRegionMismatch": "Autre région",
+  "quickRoutes": "Itinéraires",
+  "mainRoute": "Principal",
+  "followMain": "Suivre le principal",
+  "manualRoute": "Manuel",
+  "routeGone": "Nœud introuvable",
+  "routeChoose": "Choisir un nœud",
+  "routeSearch": "Rechercher par drapeau, pays, fournisseur ou nom",
+  "routeStrict": "Si le nœud disparaît, Concord peut choisir une autre sortie. Vérifiez la route après la mise à jour de l’abonnement.",
+  "allRouteGroups": "Tous les groupes"
 }

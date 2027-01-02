@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/views/proxies/quick_routes.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -186,7 +187,12 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       isLoading: isLoading || !isInit,
       resizeToAvoidBottomInset: false,
       searchActions: [if (_isTab) delay ?? locate],
-      iconActions: [?delay, if (_isTab && !picker) locate],
+      iconActions: [
+        if (!picker && ref.watch(quickRoutesEnabled))
+          quickRoutesAction(context),
+        ?delay,
+        if (_isTab && !picker) locate,
+      ],
       menuItems: picker ? const [] : _buildMenuItems(context, style),
       title: context.appLocalizations.proxies,
       searchState: AppBarSearchState(onSearch: _onSearch),

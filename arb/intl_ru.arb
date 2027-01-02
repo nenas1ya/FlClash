@@ -1581,5 +1581,14 @@
   "serviceDashboardCount": "Сервисов на главной",
   "serviceQuickCheck": "Проверить до трёх нод",
   "serviceCheckNodes": "Проверить все ноды",
-  "serviceRegionMismatch": "Другой регион"
+  "serviceRegionMismatch": "Другой регион",
+  "quickRoutes": "Маршруты",
+  "mainRoute": "Основной",
+  "followMain": "Как у всех",
+  "manualRoute": "Вручную",
+  "routeGone": "Нода исчезла",
+  "routeChoose": "Выбрать ноду",
+  "routeSearch": "Поиск по флагу, стране, провайдеру или имени",
+  "routeStrict": "Если нода исчезнет, Concord может выбрать другой выход. Проверьте маршрут после обновления подписки.",
+  "allRouteGroups": "Все группы"
 }

@@ -147,6 +147,7 @@ class ProxiesAction extends _$ProxiesAction {
   }
 
   void changeProxyDebounce(String groupName, String proxyName) {
+    final profileId = ref.read(currentProfileIdProvider);
     _pendingSelectedRollback.putIfAbsent(
       groupName,
       () => _currentSelectedName(groupName),
@@ -158,6 +159,10 @@ class ProxiesAction extends _$ProxiesAction {
       String groupName,
       String proxyName,
     ) async {
+      if (profileId != ref.read(currentProfileIdProvider)) {
+        _pendingSelectedRollback.remove(groupName);
+        return;
+      }
       await changeProxy(groupName: groupName, proxyName: proxyName);
       updateGroupsDebounce();
     }, args: [groupName, proxyName]);
@@ -239,10 +244,12 @@ class ProxiesAction extends _$ProxiesAction {
     ref.read(delayDataSourceProvider.notifier).setDelays(delays);
   }
 
-  Future<void> changeProxy({
+  Future<bool> changeProxy({
     required String groupName,
     required String proxyName,
   }) async {
+    debouncer.cancel((FunctionTag.changeProxy, groupName));
+    final profileId = ref.read(currentProfileIdProvider);
     final profilesAction = ref.read(profilesActionProvider.notifier);
     final rollbackName =
         _pendingSelectedRollback.remove(groupName) ??
@@ -260,16 +267,19 @@ class ProxiesAction extends _$ProxiesAction {
         'changeProxy($groupName -> $proxyName) failed: $error',
         logLevel: coreFailureLogLevel(error),
       );
-      profilesAction.updateCurrentSelectedMap(groupName, rollbackName);
+      if (profileId == ref.read(currentProfileIdProvider) &&
+          _currentSelectedName(groupName) == proxyName) {
+        profilesAction.updateCurrentSelectedMap(groupName, rollbackName);
+      }
       sync.selectEnded(groupName, null);
       dialogs.showBanner(
         currentAppLocalizations.changeProxyFailedTip,
         level: BannerLevel.error,
       );
-      return;
+      return false;
     }
     if (!changed) {
-      return;
+      return true;
     }
     try {
       if (ref.read(appSettingProvider).closeConnections) {
@@ -285,6 +295,7 @@ class ProxiesAction extends _$ProxiesAction {
     }
     // After the reset, which closes the probes out through the tunnel too.
     ref.read(routeTrackerProvider.notifier).markPicked();
+    return true;
   }
 
   Future<void> updateProvider(

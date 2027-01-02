@@ -1786,5 +1786,14 @@
   "serviceDashboardCount": "Dashboard services",
   "serviceQuickCheck": "Check up to three nodes",
   "serviceCheckNodes": "Check all nodes",
-  "serviceRegionMismatch": "Different region"
+  "serviceRegionMismatch": "Different region",
+  "quickRoutes": "Routes",
+  "mainRoute": "Main",
+  "followMain": "Use main route",
+  "manualRoute": "Manual",
+  "routeGone": "Node missing",
+  "routeChoose": "Choose a node",
+  "routeSearch": "Search by flag, country, provider or name",
+  "routeStrict": "If the node disappears, Concord may select another exit. Check the route after updating the subscription.",
+  "allRouteGroups": "All groups"
 }

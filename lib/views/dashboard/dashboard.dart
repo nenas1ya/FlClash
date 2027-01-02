@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/service_status.dart';
+import 'package:fl_clash/views/proxies/quick_routes.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,6 +104,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             )
           : null,
       iconActions: [
+        if (!editing && ref.watch(quickRoutesEnabled))
+          quickRoutesAction(context),
         if (!editing)
           IconButtonData(
             glyph: AppGlyphs.edit,
@@ -298,21 +301,9 @@ class _DesktopDashboard extends ConsumerWidget {
     final serviceCount = ref.watch(
       appSettingProvider.select((s) => s.serviceDashboardCount),
     );
-    final middleHeight =
-        slots.contains(DashboardWidget.serviceStatus) &&
-            serviceCount != null &&
-            serviceCount > 0
-        ? desktopServiceRowHeight(
-            baseHeight: heights.middle,
-            density: density,
-            scale: scale,
-            serviceCount: math.min(
-              serviceCount,
-              ref.watch(enabledServiceTargetsProvider).length,
-            ),
-            columns: 2,
-          )
-        : heights.middle;
+    final enabledCount = ref.watch(
+      enabledServiceTargetsProvider.select((s) => s.length),
+    );
     final base = _desktopPaddingOf(context);
     final tablesHeight = connectionsTableMinHeight(density, scale);
     return LayoutBuilder(
@@ -320,6 +311,18 @@ class _DesktopDashboard extends ConsumerWidget {
         final room =
             constraints.maxWidth - base.horizontal - gap * (_gridColumns - 1);
         final column = math.min(room / _gridColumns, _maxColumnWidth * scale);
+        final middleHeight =
+            slots.contains(DashboardWidget.serviceStatus) &&
+                serviceCount != null &&
+                serviceCount > 0
+            ? desktopServiceRowHeight(
+                baseHeight: heights.middle,
+                density: density,
+                scale: scale,
+                serviceCount: math.min(serviceCount, enabledCount),
+                columns: serviceColumns(column, scale),
+              )
+            : heights.middle;
         final inset = (room - column * _gridColumns) / 2;
         final padding = base.copyWith(
           start: base.start + inset,

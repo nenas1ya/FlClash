@@ -1581,5 +1581,14 @@
   "serviceDashboardCount": "ダッシュボードのサービス数",
   "serviceQuickCheck": "最大3つのノードを確認",
   "serviceCheckNodes": "全ノードを確認",
-  "serviceRegionMismatch": "地域が異なります"
+  "serviceRegionMismatch": "地域が異なります",
+  "quickRoutes": "ルート",
+  "mainRoute": "メイン",
+  "followMain": "メインに従う",
+  "manualRoute": "手動",
+  "routeGone": "ノードが見つかりません",
+  "routeChoose": "ノードを選択",
+  "routeSearch": "国旗、国、プロバイダー、名前で検索",
+  "routeStrict": "ノードが消えると、Concord が別の出口を選ぶ場合があります。サブスクリプション更新後に経路を確認してください。",
+  "allRouteGroups": "すべてのグループ"
 }
