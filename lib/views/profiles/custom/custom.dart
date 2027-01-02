@@ -140,7 +140,7 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
     await _import(() async {
       final response = await request.getFileResponseForUrl(url);
       return decompressUnlabeled(response.data ?? Uint8List(0));
-    });
+    }, sourceUrl: url);
   }
 
   Future<void> _handleImportFromFile() async {
@@ -148,10 +148,13 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
     if (file == null || !mounted) {
       return;
     }
-    await _import(file.readBytes);
+    await _import(file.readBytes, sourceUrl: '');
   }
 
-  Future<void> _import(Future<Uint8List> Function() readBytes) async {
+  Future<void> _import(
+    Future<Uint8List> Function() readBytes, {
+    String? sourceUrl,
+  }) async {
     final appLocalizations = context.appLocalizations;
     setState(() {
       _importing = true;
@@ -179,6 +182,14 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
         }
       }
       await _profilesAction.importCustomProfile(widget.profileId, config);
+      if (sourceUrl != null) {
+        ref
+            .read(profilesProvider.notifier)
+            .updateProfile(
+              widget.profileId,
+              (p) => p.copyWith(url: sourceUrl, lastUpdateDate: DateTime.now()),
+            );
+      }
       final count = config.skipped;
       if (count > 0 && mounted) {
         unawaited(
@@ -239,11 +250,10 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final profileId = widget.profileId;
-    final label = ref.watch(
-      profileProvider(
-        profileId,
-      ).select((state) => state?.realLabel ?? _initialProfile?.realLabel ?? ''),
-    );
+    final profile = ref.watch(profileProvider(profileId));
+    final canUpdate = profile?.canUpdate == true;
+    final isUpdating =
+        profile != null && ref.watch(isUpdatingProvider(profile.updatingKey));
     _loaded =
         _loaded ||
         (ref.watch(
@@ -265,7 +275,7 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
       child: ProfileIdProvider(
         profileId: profileId,
         child: Scaffold(
-          title: label,
+          title: profile?.realLabel ?? _initialProfile?.realLabel ?? '',
           titleMenuItems: [
             PopupMenuItem(
               glyph: AppGlyphs.textShort,
@@ -279,6 +289,20 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
             ),
           ],
           isLoading: _importing,
+          iconActions: [
+            if (canUpdate)
+              IconButtonData(
+                glyph: AppGlyphs.sync,
+                tooltip: appLocalizations.sync,
+                isLoading: isUpdating,
+                onPressed: () {
+                  globalState.safeRun(
+                    () => _profilesAction.updateProfile(profile!),
+                    silence: false,
+                  );
+                },
+              ),
+          ],
           actions: [
             PopupAnchor(
               targetBuilder: (open) => FilledButton(

@@ -466,7 +466,7 @@ class ProfileItem extends ConsumerWidget {
             _handlePushGenProfilePage(context, profile.id);
           },
         ),
-      if (isUrl)
+      if (profile.canUpdate)
         PopupMenuItem(
           glyph: AppGlyphs.sync,
           label: appLocalizations.sync,

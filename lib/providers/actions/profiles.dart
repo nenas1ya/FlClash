@@ -134,7 +134,7 @@ class ProfilesAction extends _$ProfilesAction {
     try {
       await Future.wait([
         for (final profile in ref.read(profilesProvider))
-          if (profile.type == ProfileType.url)
+          if (profile.canUpdate)
             updateProfile(profile).catchError((Object e) {
               failures.add(
                 UpdatingMessage(
@@ -183,6 +183,23 @@ class ProfilesAction extends _$ProfilesAction {
     try {
       if (ifMissing && await (await profile.file).exists()) return null;
       if (!isCurrent()) return null;
+      if (profile.type == ProfileType.custom) {
+        if (profile.url.isEmpty) return null;
+        final response = await request.getFileResponseForUrl(
+          profile.url,
+          headers: profile.headers,
+        );
+        if (!isCurrent()) return null;
+        final bytes = decompressUnlabeled(response.data ?? Uint8List(0));
+        final config = await readCustomImport(profile.id, bytes);
+        if (!isCurrent()) return null;
+        await importCustomProfile(profile.id, config);
+        if (!isCurrent()) return null;
+        final latest = ref.read(profilesProvider).getProfile(profile.id)!;
+        final saved = latest.copyWith(lastUpdateDate: DateTime.now());
+        ref.read(profilesProvider.notifier).put(saved);
+        return saved;
+      }
       final updated = await profile.refresh(
         validate: _validateProfile,
         accept: isCurrent,
@@ -534,4 +551,9 @@ class ProfilesAction extends _$ProfilesAction {
       );
     }
   }
+}
+
+extension ProfileCanUpdateExt on Profile {
+  bool get canUpdate =>
+      type == ProfileType.url || (type == ProfileType.custom && url.isNotEmpty);
 }
