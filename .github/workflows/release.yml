@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('validate-{0}', github.event.number) || 'release' }}
+  group: ${{ github.ref == 'refs/heads/release' && 'release' || format('validate-{0}', github.ref) }}
   cancel-in-progress: false
 
 env:
@@ -89,7 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INPUT_TAG: ${{ inputs.tag }}
           FORCE: ${{ inputs.force }}
-          HAS_KEYSTORE: ${{ github.event_name != 'pull_request' && secrets.KEYSTORE != '' }}
+          HAS_KEYSTORE: ${{ github.ref == 'refs/heads/release' && github.event_name != 'pull_request' && secrets.KEYSTORE != '' }}
         run: |
           tag="${INPUT_TAG:-$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)}"
           if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -98,7 +98,7 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "signed=$HAS_KEYSTORE" >> "$GITHUB_OUTPUT"
-          if [ "$GITHUB_EVENT_NAME" != pull_request ] && [ "$GITHUB_EVENT_NAME" != push ] && [ "$FORCE" != true ] && gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if [ "$GITHUB_REF" = refs/heads/release ] && [ "$GITHUB_EVENT_NAME" != push ] && [ "$FORCE" != true ] && gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
@@ -304,7 +304,7 @@ jobs:
           mv pubspec.yaml.tmp pubspec.yaml
 
       - name: Setup Android signing
-        if: matrix.platform == 'android' && needs.check.outputs.signed == 'true'
+        if: github.ref == 'refs/heads/release' && matrix.platform == 'android' && needs.check.outputs.signed == 'true'
         env:
           KEYSTORE: ${{ secrets.KEYSTORE }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -429,7 +429,7 @@ jobs:
           path: out
 
   publish:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/release' && github.event_name != 'pull_request'
     permissions:
       contents: write
     needs: [check, build, arch]

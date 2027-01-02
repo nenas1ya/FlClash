@@ -22,8 +22,9 @@ The release workflow checks for the upstream `concord` submodule. Tags with it u
 `CONCORD_PATCHES`, starting from v0.9.7. Earlier Go builds keep the `PATCHES` list
 below. The fork follows the Core revision pinned by upstream.
 
-Pull requests changing the release workflow build validation artifacts without
-release signing, publishing or notifications. A merge to `release` triggers the
+Pull requests changing the release workflow and manual runs on a branch other
+than `release` build validation artifacts without release signing, publishing
+or notifications. A merge to `release` triggers the
 normal release pipeline. Keep this migration in draft while the gaps below remain.
 
 ### Concord patches in application order
