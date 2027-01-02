@@ -845,6 +845,119 @@ void main() {
     );
 
     test(
+      'delayTestPageGroup recursively probes all nodes across nested subgroups',
+      () async {
+        final probes = _stubProbes(mocks.api, (probe) => probe.answer(42));
+        final container = _delayContainer(buildContainer);
+        container
+            .read(groupsProvider.notifier)
+            .update(
+              (_) => const [
+                Group(
+                  type: GroupType.Selector,
+                  name: 'Outer',
+                  now: 'SubA',
+                  all: [
+                    Proxy(name: 'SubA', type: 'Selector'),
+                    Proxy(name: 'SubB', type: 'URLTest'),
+                  ],
+                ),
+                Group(
+                  type: GroupType.Selector,
+                  name: 'SubA',
+                  now: 'A-01',
+                  all: [
+                    Proxy(name: 'A-01', type: 'ss'),
+                    Proxy(name: 'A-02', type: 'ss'),
+                  ],
+                ),
+                Group(
+                  type: GroupType.URLTest,
+                  name: 'SubB',
+                  now: 'B-01',
+                  all: [
+                    Proxy(name: 'B-01', type: 'ss'),
+                    Proxy(name: 'B-02', type: 'ss'),
+                  ],
+                ),
+              ],
+            );
+
+        await actionOf(container).delayTestPageGroup('Outer');
+
+        expect(probes.where((p) => p.name == 'A-01'), hasLength(1));
+        expect(probes.where((p) => p.name == 'A-02'), hasLength(1));
+        expect(probes.where((p) => p.name == 'B-01'), hasLength(1));
+        expect(probes.where((p) => p.name == 'B-02'), hasLength(1));
+        expect(probes.where((p) => p.name == 'SubA'), isEmpty);
+        expect(probes.where((p) => p.name == 'SubB'), isEmpty);
+      },
+    );
+
+    test('delayTestAllGroups probes all visible groups nodes', () async {
+      final probes = _stubProbes(mocks.api, (probe) => probe.answer(42));
+      final container = _delayContainer(buildContainer);
+      container
+          .read(groupsProvider.notifier)
+          .update(
+            (_) => const [
+              Group(
+                type: GroupType.Selector,
+                name: 'Group1',
+                hidden: false,
+                all: [
+                  Proxy(name: 'HK-01', type: 'ss'),
+                  Proxy(name: 'HK-02', type: 'ss'),
+                ],
+              ),
+              Group(
+                type: GroupType.Selector,
+                name: 'Group2',
+                hidden: false,
+                all: [Proxy(name: 'JP-01', type: 'ss')],
+              ),
+            ],
+          );
+
+      await actionOf(container).delayTestAllGroups();
+
+      expect(probes.where((p) => p.name == 'HK-01'), hasLength(1));
+      expect(probes.where((p) => p.name == 'HK-02'), hasLength(1));
+      expect(probes.where((p) => p.name == 'JP-01'), hasLength(1));
+    });
+
+    test('delayTestAllGroups probes nodes hidden by timeout filter', () async {
+      final probes = _stubProbes(mocks.api, (probe) => probe.answer(42));
+      final container = _delayContainer(buildContainer);
+      container
+          .read(groupsProvider.notifier)
+          .update(
+            (_) => const [
+              Group(
+                type: GroupType.Selector,
+                name: 'Group1',
+                hidden: false,
+                all: [
+                  Proxy(name: 'HK-01', type: 'ss'),
+                  Proxy(name: 'HK-02', type: 'ss'),
+                ],
+              ),
+            ],
+          );
+      container
+          .read(delayDataSourceProvider.notifier)
+          .setDelay(const Delay(url: _testUrl, name: 'HK-02', value: -1));
+      container
+          .read(proxiesStyleSettingProvider.notifier)
+          .update((state) => state.copyWith(hideTimeoutProxies: true));
+
+      await actionOf(container).delayTestAllGroups();
+
+      expect(probes.where((p) => p.name == 'HK-01'), hasLength(1));
+      expect(probes.where((p) => p.name == 'HK-02'), hasLength(1));
+    });
+
+    test(
       'a group tested away from the proxies page ignores its search',
       () async {
         final probes = _stubProbes(mocks.api, (probe) => probe.answer(10));
