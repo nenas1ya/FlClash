@@ -1,11 +1,11 @@
 # FlClash + patches
 
-Service branch of the fork: CI only, the `hwid-release` and `dev-check` workflows.
+Service branch of the fork: CI only, the `release` and `dev-check` workflows.
 
 # Release build
 
-Every 6 hours `hwid-release` takes the latest stable release of https://github.com/chen08209/FlClash, applies the
-patch branches listed in `PATCHES` and publishes the build under the same `vX.Y.Z` tag, with a
+Every 6 hours `release` takes the latest stable release of https://github.com/concord-net/FlClash, applies the
+appropriate patch branches for its Core and publishes the build under the same `vX.Y.Z` tag, with a
 `FlClash-X.Y.Z-SHA256SUMS` file.
 
 * `required` - no release is built without the patch
@@ -14,9 +14,53 @@ patch branches listed in `PATCHES` and publishes the build under the same `vX.Y.
 * Conflicts in `arb/*.arb` are merged key by key, since patches append their strings to the end of those files
 * Platforms - Windows (setup.exe, zip), Linux (AppImage, deb, rpm), Arch (`flclash-hwid-*.pkg.tar.zst`), Android (apk)
 
-Manual run: Actions → hwid-release → Run workflow. An upstream tag can be given, `force` rebuilds an existing release.
+Manual run: Actions → release → Run workflow. An upstream tag can be given, `force` rebuilds an existing release.
 
-## Patches
+## Concord migration
+
+The release workflow checks for the upstream `concord` submodule. Tags with it use
+`CONCORD_PATCHES`, starting from v0.9.7. Earlier Go builds keep the `PATCHES` list
+below. The fork follows the Core revision pinned by upstream.
+
+Pull requests changing the release workflow and manual runs on a branch other
+than `release` build validation artifacts without release signing, publishing
+or notifications. A merge to `release` triggers the
+normal release pipeline. Keep this migration in draft while the gaps below remain.
+
+### Concord patches in application order
+
+The branches share the prefix `patch/c1-097-`. Each builds on the previous branch.
+All are required so that a conflict stops the build before a dependent patch lands.
+
+| Branch suffix | Change |
+| --- | --- |
+| `headers` | Subscription request headers and database compatibility |
+| `updates` | Update checks against fork releases |
+| `identity` | Device headers and device limit messages |
+| `ru-apps` | Russian app selection on Android |
+| `ru-dns` | DNS defaults for profiles without their own resolver settings |
+| `rules` | Added rules, text and URL import, defaults for new installs |
+| `custom-import` | Keep provider headers during profile import |
+| `tree` | Group tree, group icons and selected node card |
+| `quality` | IP quality indicators based on available reports |
+| `delay` | Recursive group delay tests |
+| `profile-sync` | Refresh custom profiles by URL |
+| `service-count` | Configurable service count and adaptive dashboard rows |
+| `service-probes` | Queue checks per service and discard work for obsolete routes |
+| `quick-routes` | Select a main route or a service route, including provider nodes |
+| `ru-presets` | Russian bypass domains and filter presets |
+| `win-grip` | Windows resize borders in the native plugin |
+
+### Open migration checks
+
+* Concord can empty providers using `override-expr`. Validate provider compatibility
+  before using existing subscriptions with this build.
+* When a selected node disappears, Concord can fall back to another exit. The
+  picker warns about this. Strict pinning and scoped connection resets are pending.
+* The app can probe built-in services. Additional regional probes and user-defined
+  URL and JavaScript checks still need a migration path.
+
+## Go patches
 
 * `patch/profile-request-headers` - custom request headers for subscriptions, required
 * `patch/fork-updates` - check for and download updates from the fork's releases, required
