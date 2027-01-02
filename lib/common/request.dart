@@ -117,11 +117,17 @@ class Request {
   Future<Map<String, dynamic>?> checkForUpdate(
     UpdateChannel channel, {
     required String installedVersion,
+    required String installedBuildNumber,
   }) async {
     final release = await newestRelease(channel);
-    final remote = ReleaseVersion.tryParse(release['tag_name'] as String);
     final installed = installedReleaseVersion(installedVersion);
-    return remote != null && remote > installed ? release : null;
+    return isNewerForkRelease(
+          release,
+          installed: installed,
+          installedBuildNumber: installedBuildNumber,
+        )
+        ? release
+        : null;
   }
 
   Future<Map<String, dynamic>> newestRelease(UpdateChannel channel) {
@@ -149,8 +155,9 @@ class Request {
               tag: release as Map<String, dynamic>,
         };
         for (final tag in _candidates(releases.keys)) {
-          if (releases[tag] case {'assets': final List<dynamic> assets}
-              when _namesChecksums(assets, tag)) {
+          if (releases[tag] case {
+            'assets': final List<dynamic> assets,
+          } when _namesChecksums(assets, tag)) {
             return releases[tag]!;
           }
         }

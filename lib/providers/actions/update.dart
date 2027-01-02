@@ -43,6 +43,7 @@ class UpdateAction extends _$UpdateAction {
       release = await request.checkForUpdate(
         ref.read(appSettingProvider).updateChannel,
         installedVersion: globalState.packageInfo.version,
+        installedBuildNumber: globalState.packageInfo.buildNumber,
       );
     } catch (error) {
       commonPrint.log(
