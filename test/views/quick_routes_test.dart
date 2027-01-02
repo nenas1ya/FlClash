@@ -72,8 +72,13 @@ class _Actions extends ProxiesAction {
   Future<void> updateGroups() async {}
 }
 
-Widget _app(Widget child, {bool enabled = true, _Actions? actions}) => TestApp(
-  locale: const Locale('en'),
+Widget _app(
+  Widget child, {
+  bool enabled = true,
+  _Actions? actions,
+  Locale locale = const Locale('en'),
+}) => TestApp(
+  locale: locale,
   overrides: [
     if (actions != null) proxiesActionProvider.overrideWith(() => actions),
     patchClashConfigProvider.overrideWithBuild(
@@ -137,6 +142,20 @@ void main() {
     );
     expect(find.text('Manual · B', findRichText: true), findsOneWidget);
     expect(find.text('All groups'), findsOneWidget);
+  });
+  testWidgets('Russian Main follows the PROXY selector', (tester) async {
+    final actions = _Actions();
+    await tester.pumpWidget(
+      _app(
+        const RoutePicker(group: 'Gemini'),
+        actions: actions,
+        locale: const Locale('ru'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Main', findRichText: true));
+    await tester.pumpAndSettle();
+    expect(actions.changes, {'Gemini': 'PROXY'});
   });
   testWidgets('unrelated profiles do not offer quick routes', (tester) async {
     await tester.pumpWidget(_app(const QuickRoutesSheet(), enabled: false));

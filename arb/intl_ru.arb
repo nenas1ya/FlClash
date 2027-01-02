@@ -1584,7 +1584,7 @@
   "serviceRegionMismatch": "Другой регион",
   "quickRoutes": "Маршруты",
   "mainRoute": "Основной",
-  "followMain": "Как у всех",
+  "followMain": "Main",
   "manualRoute": "Вручную",
   "routeGone": "Нода исчезла",
   "routeChoose": "Выбрать ноду",
