@@ -211,7 +211,7 @@ enum InterfaceNameMode { clear, follow, custom }
 
 enum RestoreOption { all, onlyProfiles }
 
-enum ProxiesType { tab, list }
+enum ProxiesType { tab, list, tree }
 
 enum ProxiesLayout { loose, standard, tight }
 
@@ -462,6 +462,7 @@ enum DashboardWidget {
   serviceStatus,
   profiles,
   proxyGroups,
+  selectedNode,
   connectionStats,
   intranetIp,
   memoryInfo,

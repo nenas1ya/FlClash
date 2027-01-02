@@ -1572,5 +1572,9 @@
   "deviceIdNotSent": "Подписке нужен ID устройства. Включите «Отправлять ID устройства» или добавьте заголовок x-hwid.",
   "intelligentSelectedRussian": "Умный выбор (российские приложения)",
   "addedRulesImportReplaceTip": "Импорт заменит текущие добавленные правила. Правила, которые не изменились, останутся отключёнными в тех профилях, где их отключили.",
-  "addedRulesSkippedSubRules": "Пропущено правил SUB-RULE: {count}. Добавленные правила не поддерживают sub-rules."
+  "addedRulesSkippedSubRules": "Пропущено правил SUB-RULE: {count}. Добавленные правила не поддерживают sub-rules.",
+  "groupAliveProxies": "{count, plural, one{{count} рабочая} few{{count} рабочие} many{{count} рабочих} other{{count} рабочей}}",
+  "groupFailedProxies": "{count} недоступно",
+  "tree": "Дерево",
+  "selectedNode": "Выбранная нода"
 }

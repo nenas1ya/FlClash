@@ -1572,5 +1572,9 @@
   "deviceIdNotSent": "La suscripción requiere un ID de dispositivo. Activa «Enviar ID del dispositivo» o añade un encabezado x-hwid.",
   "intelligentSelectedRussian": "Selección inteligente (apps rusas)",
   "addedRulesImportReplaceTip": "Importar reemplaza las reglas añadidas actuales. Las reglas que no cambian siguen desactivadas en los perfiles donde lo estaban.",
-  "addedRulesSkippedSubRules": "Reglas SUB-RULE omitidas: {count}. Las reglas añadidas no admiten subreglas."
+  "addedRulesSkippedSubRules": "Reglas SUB-RULE omitidas: {count}. Las reglas añadidas no admiten subreglas.",
+  "groupAliveProxies": "{count, plural, one{{count} activo} other{{count} activos}}",
+  "groupFailedProxies": "{count} caídos",
+  "tree": "Árbol",
+  "selectedNode": "Nodo seleccionado"
 }

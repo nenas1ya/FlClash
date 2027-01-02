@@ -558,7 +558,12 @@ class ListHeader extends ConsumerWidget {
               child: Row(
                 children: [
                   _GroupIcon(src: group.icon, name: groupName),
-                  Flexible(child: _GroupSummary(groupName: groupName)),
+                  Flexible(
+                    child: _GroupSummary(
+                      groupName: groupName,
+                      groupIcon: group.icon,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -687,26 +692,69 @@ class _GroupIcon extends ConsumerWidget {
   }
 }
 
-class _GroupSummary extends StatelessWidget {
-  const _GroupSummary({required this.groupName});
+class _GroupSummary extends ConsumerWidget {
+  const _GroupSummary({required this.groupName, required this.groupIcon});
 
   final String groupName;
+  final String groupIcon;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final iconStyle = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.iconStyle),
+    );
+    final displayName =
+        groupIcon.isEmpty && iconStyle != ProxiesIconStyle.hidden
+        ? splitLeadingEmoji(groupName).label
+        : groupName;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         EmojiText(
-          groupName,
+          displayName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyle.callout.of(context, emphasized: true),
         ),
         const SizedBox(height: 2),
-        Flexible(flex: 1, child: _SelectedProxyName(groupName: groupName)),
+        Flexible(flex: 1, child: _GroupSubtitle(groupName: groupName)),
       ],
+    );
+  }
+}
+
+/// A group that picks its proxy itself shows how many members are up and
+/// down once they are tested, rather than a pick that repeats its name.
+class _GroupSubtitle extends ConsumerWidget {
+  const _GroupSubtitle({required this.groupName});
+
+  final String groupName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isComputed = ref.watch(
+      groupsProvider.select(
+        (groups) =>
+            groups.getGroup(groupName)?.type.isComputedSelected ?? false,
+      ),
+    );
+    if (!isComputed) {
+      return _SelectedProxyName(groupName: groupName);
+    }
+    final (:alive, :failed) = ref.watch(groupDelayCountsProvider(groupName));
+    if (alive == 0 && failed == 0) {
+      return _SelectedProxyName(groupName: groupName);
+    }
+    final appLocalizations = context.appLocalizations;
+    return Text(
+      [
+        appLocalizations.groupAliveProxies(alive),
+        if (failed > 0) appLocalizations.groupFailedProxies(failed),
+      ].join(' · '),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppTextStyle.caption1.of(context, emphasized: true).toLight,
     );
   }
 }

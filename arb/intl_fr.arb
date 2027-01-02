@@ -1572,5 +1572,9 @@
   "deviceIdNotSent": "L’abonnement exige un ID d’appareil. Activez « Envoyer l’ID de l’appareil » ou ajoutez un en-tête x-hwid.",
   "intelligentSelectedRussian": "Sélection intelligente (applis russes)",
   "addedRulesImportReplaceTip": "L’import remplace les règles ajoutées actuelles. Les règles inchangées restent désactivées dans les profils où elles l’étaient.",
-  "addedRulesSkippedSubRules": "Règles SUB-RULE ignorées : {count}. Les règles ajoutées ne prennent pas en charge les sous-règles."
+  "addedRulesSkippedSubRules": "Règles SUB-RULE ignorées : {count}. Les règles ajoutées ne prennent pas en charge les sous-règles.",
+  "groupAliveProxies": "{count, plural, one{{count} actif} other{{count} actifs}}",
+  "groupFailedProxies": "{count} hors ligne",
+  "tree": "Arbre",
+  "selectedNode": "Nœud sélectionné"
 }

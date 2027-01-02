@@ -1572,5 +1572,9 @@
   "deviceIdNotSent": "구독에 기기 ID가 필요합니다. '기기 ID 보내기'를 켜거나 x-hwid 요청 헤더를 추가하세요.",
   "intelligentSelectedRussian": "스마트 선택(러시아 앱)",
   "addedRulesImportReplaceTip": "가져오면 현재 추가된 규칙이 교체됩니다. 변경되지 않은 규칙은 꺼 둔 프로필에서 계속 꺼져 있습니다.",
-  "addedRulesSkippedSubRules": "SUB-RULE 규칙 {count}개를 건너뛰었습니다. 추가된 규칙은 하위 규칙을 지원하지 않습니다."
+  "addedRulesSkippedSubRules": "SUB-RULE 규칙 {count}개를 건너뛰었습니다. 추가된 규칙은 하위 규칙을 지원하지 않습니다.",
+  "groupAliveProxies": "{count}개 사용 가능",
+  "groupFailedProxies": "{count}개 응답 없음",
+  "tree": "트리",
+  "selectedNode": "선택된 노드"
 }

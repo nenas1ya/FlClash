@@ -1572,5 +1572,9 @@
   "deviceIdNotSent": "订阅需要设备 ID。请开启“发送设备 ID”或添加 x-hwid 请求头。",
   "intelligentSelectedRussian": "智能选择（俄罗斯应用）",
   "addedRulesImportReplaceTip": "导入会替换当前的附加规则。未变化的规则在已禁用它们的配置中保持禁用。",
-  "addedRulesSkippedSubRules": "已跳过 SUB-RULE 规则：{count}。附加规则不支持子规则。"
+  "addedRulesSkippedSubRules": "已跳过 SUB-RULE 规则：{count}。附加规则不支持子规则。",
+  "groupAliveProxies": "{count} 个可用",
+  "groupFailedProxies": "{count} 个不可用",
+  "tree": "树形",
+  "selectedNode": "当前节点"
 }

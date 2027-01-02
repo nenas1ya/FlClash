@@ -1572,5 +1572,9 @@
   "deviceIdNotSent": "サブスクリプションにはデバイス ID が必要です。「デバイス ID を送信」をオンにするか、x-hwid リクエストヘッダーを追加してください。",
   "intelligentSelectedRussian": "スマート選択（ロシアのアプリ）",
   "addedRulesImportReplaceTip": "インポートすると現在の追加ルールが置き換えられます。変更されないルールは、無効にしていたプロファイルでは無効のままです。",
-  "addedRulesSkippedSubRules": "SUB-RULE ルールをスキップしました：{count}。追加ルールはサブルールに対応していません。"
+  "addedRulesSkippedSubRules": "SUB-RULE ルールをスキップしました：{count}。追加ルールはサブルールに対応していません。",
+  "groupAliveProxies": "{count} 件稼働中",
+  "groupFailedProxies": "{count} 件応答なし",
+  "tree": "ツリー",
+  "selectedNode": "選択中のノード"
 }

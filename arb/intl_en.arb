@@ -1777,5 +1777,9 @@
   "deviceIdNotSent": "The subscription requires a device ID. Turn on “Send device ID” or add an x-hwid request header.",
   "intelligentSelectedRussian": "Smart select (Russian apps)",
   "addedRulesImportReplaceTip": "Importing replaces the added rules you have now. Rules that stay the same keep the profiles they are turned off in.",
-  "addedRulesSkippedSubRules": "SUB-RULE rules skipped: {count}. Added rules do not support sub-rules."
+  "addedRulesSkippedSubRules": "SUB-RULE rules skipped: {count}. Added rules do not support sub-rules.",
+  "groupAliveProxies": "{count, plural, =1{1 up} other{{count} up}}",
+  "groupFailedProxies": "{count} down",
+  "tree": "Tree",
+  "selectedNode": "Selected node"
 }

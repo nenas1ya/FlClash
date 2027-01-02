@@ -22,12 +22,13 @@ Future<void> _pump(WidgetTester tester, Widget icon) {
 }
 
 void main() {
-  testWidgets('a group without an icon shows the first letter of its name, '
-      'past a leading emoji', (tester) async {
+  testWidgets('a group without an icon shows its leading emoji or the first '
+      'letter of its name', (tester) async {
     for (final (name, mark) in [
-      ('🚀 节点选择', '节'),
+      ('🚀 节点选择', '🚀'),
+      ('🇺🇸 США', '🇺🇸'),
       ('proxy', 'P'),
-      ('♻️ 9 Auto', '9'),
+      ('♻️ 9 Auto', '♻️'),
       ('🇭🇰', '🇭🇰'),
     ]) {
       await _pump(
