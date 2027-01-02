@@ -76,16 +76,14 @@ void main() {
     );
 
     composedTest(
-      'the default has one system resolver with either setting',
+      'the default adds the system resolver only on request',
       () async {
         for (final enabled in [false, true]) {
           final config = await composedWithPatch({}, appendSystemDns: enabled);
           expect(config['dns']['nameserver'], [
-            '223.5.5.5',
-            '119.29.29.29',
-            '8.8.4.4',
-            '1.0.0.1',
-            'system://',
+            'https://1.1.1.1/dns-query',
+            'https://9.9.9.9/dns-query',
+            if (enabled) 'system://',
           ]);
         }
       },

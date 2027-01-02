@@ -198,13 +198,12 @@ const Map<String, Object?> defaultDnsSection = {
     '*.mcdn.bilivideo.cn',
     'WORKGROUP',
   ],
-  'nameserver': [
-    '223.5.5.5',
-    '119.29.29.29',
-    '8.8.4.4',
-    '1.0.0.1',
-    'system://',
-  ],
+  'nameserver-policy': {
+    '+.ru': '77.88.8.8',
+    '+.su': '77.88.8.8',
+    '+.xn--p1ai': '77.88.8.8',
+  },
+  'nameserver': ['https://1.1.1.1/dns-query', 'https://9.9.9.9/dns-query'],
 };
 
 @immutable
@@ -441,10 +440,18 @@ Iterable<PatchEntry> _dnsAndNtpEntries(PatchInputs data) {
       const PatchEntry.fill(servers, condition: enabled),
       append,
     ],
-    const PatchEntry.replace(
-      ['dns'],
-      defaultDnsSection,
-      condition: PatchCondition.isNot(['dns', 'enable'], true),
+    PatchEntry.replace(
+      const ['dns'],
+      data.appendSystemDns && !replacesServers
+          ? {
+              ...defaultDnsSection,
+              'nameserver': [
+                ...defaultDnsSection['nameserver']! as List,
+                'system://',
+              ],
+            }
+          : defaultDnsSection,
+      condition: const PatchCondition.isNot(['dns', 'enable'], true),
     ),
     ..._overrideEntries(
       'dns',
