@@ -191,9 +191,8 @@ void main() {
       tester,
     ) async {
       final mocks = coreMocks();
-      when(
-        () => mocks.api.checkFile(),
-      ).thenAnswer((_) async => const ProfilePreview());
+      when(() => mocks.api.checkFile())
+          .thenAnswer((_) async => const ProfilePreview());
       await pumpEditProfile(
         tester,
         profile: profile,
@@ -294,9 +293,8 @@ void main() {
       addTearDown(() => FilePickerPlatform.instance = picker);
       FilePickerPlatform.instance = _Picker();
       final mocks = coreMocks();
-      when(
-        () => mocks.api.checkFile(),
-      ).thenAnswer((_) async => const ProfilePreview());
+      when(() => mocks.api.checkFile())
+          .thenAnswer((_) async => const ProfilePreview());
       // Made where the real clock runs, or completing them waits on a pump.
       late final Completer<void> arrived;
       late final Completer<void> release;
@@ -460,5 +458,20 @@ void main() {
     final saved = globalState.container.read(profilesProvider).single;
     expect(saved.autoUpdate, isFalse);
     expect(saved.autoUpdateDuration, profile.autoUpdateDuration);
+  });
+
+  testWidgets('only a url profile lists its request headers', (tester) async {
+    final l10n = currentAppLocalizations;
+    await pumpEditProfile(
+      tester,
+      profile: _urlProfile().copyWith(headers: {'x-hwid': 'abc'}),
+    );
+
+    expect(find.widgetWithText(FormRow, l10n.requestHeaders), findsOneWidget);
+    expect(find.text(l10n.itemsCount(1)), findsOneWidget);
+
+    await pumpEditProfile(tester, profile: Profile.normal(label: 'local'));
+
+    expect(find.text(l10n.requestHeaders), findsNothing);
   });
 }

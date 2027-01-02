@@ -148,9 +148,8 @@ class Database extends _$Database {
 
     controller = StreamController<T>(
       onListen: () {
-        updates = tableUpdates(
-          TableUpdateQuery.onAllTables(tables),
-        ).listen((_) => unawaited(fetch()));
+        updates = tableUpdates(TableUpdateQuery.onAllTables(tables))
+            .listen((_) => unawaited(fetch()));
         unawaited(fetch());
       },
       onCancel: () async {
@@ -169,6 +168,9 @@ class Database extends _$Database {
   MigrationStrategy get migration {
     return MigrationStrategy(
       onUpgrade: (m, from, to) => transaction(() async {
+        if (from >= 22 && (await _columnsOf('mitm_modules')).isEmpty) {
+          from = 21;
+        }
         if (from < 2) {
           await m.createTable(iconRecords);
           await _migrateV1Rules();
@@ -249,7 +251,10 @@ class Database extends _$Database {
           await _addColumnIfMissing(m, profiles, profiles.trustInbounds);
         }
       }),
-      beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+      beforeOpen: (_) async {
+        await customStatement('PRAGMA foreign_keys = ON');
+        await _addColumnIfMissing(createMigrator(), profiles, profiles.headers);
+      },
     );
   }
 
@@ -603,9 +608,9 @@ class Database extends _$Database {
               ]))
               .map((item) => item.toRule())
               .get(),
-      disabledRules: await select(
-        disabledRules,
-      ).map((item) => item.toDisabledRule()).get(),
+      disabledRules: await select(disabledRules)
+          .map((item) => item.toDisabledRule())
+          .get(),
       proxyGroups:
           await (select(proxyGroups)..orderBy([
                 (t) =>

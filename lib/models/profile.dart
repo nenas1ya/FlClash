@@ -11,8 +11,10 @@ part 'generated/profile.freezed.dart';
 part 'generated/profile.g.dart';
 
 /// Why the config at the path cannot be used, or null.
-typedef ValidateConfig =
-    Future<String?> Function(String path, String ageSecretKey);
+typedef ValidateConfig = Future<String?> Function(
+  String path,
+  String ageSecretKey,
+);
 
 @freezed
 abstract class SubscriptionInfo with _$SubscriptionInfo {
@@ -70,6 +72,7 @@ abstract class Profile with _$Profile {
     String? currentGroupName,
     @Default('') String url,
     @Default('') String ageSecretKey,
+    @Default({}) Map<String, String> headers,
     DateTime? lastUpdateDate,
     required Duration autoUpdateDuration,
     SubscriptionInfo? subscriptionInfo,
@@ -173,7 +176,7 @@ extension ProfileExtension on Profile {
     ValidateConfig validate,
     bool Function()? accept,
   ) async {
-    final response = await request.getFileResponseForUrl(url);
+    final response = await request.getFileResponseForUrl(url, headers: headers);
     final disposition = response.headers.firstValue('content-disposition');
     final userinfo = response.headers.firstValue('subscription-userinfo');
     return copyWith(

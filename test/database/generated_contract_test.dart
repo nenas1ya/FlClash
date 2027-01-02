@@ -14,6 +14,7 @@ void main() {
       currentGroupName: 'Select',
       url: 'https://example.com/profile.yaml',
       ageSecretKey: 'AGE-SECRET-KEY-1',
+      headers: const {'x-hwid': 'abc'},
       lastUpdateDate: date,
       extendType: 'script',
       scriptId: 2,
@@ -69,7 +70,7 @@ void main() {
       unfoldSet: {},
     );
     expect(emptyProfile.toColumns(true), hasLength(10));
-    expect(emptyProfile.toColumns(false), hasLength(19));
+    expect(emptyProfile.toColumns(false), hasLength(20));
     expect(emptyProfile.toCompanion(true).toColumns(true), hasLength(10));
 
     final insertedProfile = ProfilesCompanion.insert(
@@ -92,6 +93,7 @@ void main() {
         currentGroupName: const Variable('group'),
         url: const Variable('url'),
         ageSecretKey: const Variable('AGE-SECRET-KEY-1'),
+        headers: const Variable('{}'),
         lastUpdateDate: Variable(date),
         extendType: const Variable('standard'),
         scriptId: const Variable(2),
@@ -104,7 +106,7 @@ void main() {
         order: const Variable(1),
         overrides: const Variable('{}'),
       ).toColumns(false),
-      hasLength(17),
+      hasLength(18),
     );
 
     final script = RawScript(id: 2, label: 'Script', lastUpdateTime: date);

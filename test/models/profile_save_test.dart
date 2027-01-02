@@ -116,9 +116,8 @@ void main() {
     });
 
     test('validates with the profile age key', () async {
-      final profile = Profile.normal(
-        label: 'p',
-      ).copyWith(ageSecretKey: 'AGE-SECRET-KEY-1A');
+      final profile = Profile.normal(label: 'p')
+          .copyWith(ageSecretKey: 'AGE-SECRET-KEY-1A');
       final bytes = Uint8List.fromList(utf8.encode('proxies: []'));
       String? ageSecretKey;
 
@@ -212,5 +211,53 @@ void main() {
         expect(await (await updated.file).readAsString(), 'proxies: []');
       });
     }
+  });
+  group('Profile.update with request headers', () {
+    late HttpServer server;
+    late HttpHeaders received;
+
+    setUp(() async {
+      globalState.packageInfo = PackageInfo(
+        appName: 'FlClash',
+        packageName: 'com.follow.clash',
+        version: '1.0.0',
+        buildNumber: '1',
+      );
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      globalState.container = container;
+      final bindingOverrides = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = bindingOverrides);
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((request) async {
+        received = request.headers;
+        request.response.write('proxies: []');
+        await request.response.close();
+      });
+    });
+
+    test('sends the profile headers with the download', () async {
+      final profile = Profile.normal(url: 'http://127.0.0.1:${server.port}/sub')
+          .copyWith(headers: {'x-hwid': 'abc123', 'User-Agent': 'client/1.0'});
+
+      await profile.update(validate: (_, _) async => null);
+
+      expect(received.value('x-hwid'), 'abc123');
+      expect(received.value(HttpHeaders.userAgentHeader), 'client/1.0');
+    });
+
+    test('URL credentials win over an Authorization header', () async {
+      final profile = Profile.normal(
+        url: 'http://me:pw@127.0.0.1:${server.port}/sub',
+      ).copyWith(headers: {'Authorization': 'Bearer token'});
+
+      await profile.update(validate: (_, _) async => null);
+
+      expect(received[HttpHeaders.authorizationHeader], [
+        'Basic ${base64.encode(utf8.encode('me:pw'))}',
+      ]);
+    });
   });
 }
