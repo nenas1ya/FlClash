@@ -1576,5 +1576,6 @@
   "groupAliveProxies": "{count}개 사용 가능",
   "groupFailedProxies": "{count}개 응답 없음",
   "tree": "트리",
-  "selectedNode": "선택된 노드"
+  "selectedNode": "선택된 노드",
+  "checkIpQuality": "IP 품질 확인"
 }

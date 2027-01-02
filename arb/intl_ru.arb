@@ -1576,5 +1576,6 @@
   "groupAliveProxies": "{count, plural, one{{count} рабочая} few{{count} рабочие} many{{count} рабочих} other{{count} рабочей}}",
   "groupFailedProxies": "{count} недоступно",
   "tree": "Дерево",
-  "selectedNode": "Выбранная нода"
+  "selectedNode": "Выбранная нода",
+  "checkIpQuality": "Проверить качество IP"
 }

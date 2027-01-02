@@ -1781,5 +1781,6 @@
   "groupAliveProxies": "{count, plural, =1{1 up} other{{count} up}}",
   "groupFailedProxies": "{count} down",
   "tree": "Tree",
-  "selectedNode": "Selected node"
+  "selectedNode": "Selected node",
+  "checkIpQuality": "Check IP quality"
 }

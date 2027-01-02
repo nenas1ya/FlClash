@@ -1576,5 +1576,6 @@
   "groupAliveProxies": "{count, plural, one{{count} activo} other{{count} activos}}",
   "groupFailedProxies": "{count} caídos",
   "tree": "Árbol",
-  "selectedNode": "Nodo seleccionado"
+  "selectedNode": "Nodo seleccionado",
+  "checkIpQuality": "Comprobar calidad de IP"
 }

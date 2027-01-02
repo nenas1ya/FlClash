@@ -1576,5 +1576,6 @@
   "groupAliveProxies": "{count} 个可用",
   "groupFailedProxies": "{count} 个不可用",
   "tree": "树形",
-  "selectedNode": "当前节点"
+  "selectedNode": "当前节点",
+  "checkIpQuality": "检测 IP 质量"
 }
