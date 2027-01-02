@@ -1570,5 +1570,7 @@
   "deviceLimitReached": "L’abonnement a atteint sa limite d’appareils. Supprimez un ancien appareil dans le panneau ou contactez votre fournisseur.",
   "deviceIdUnsupported": "L’abonnement a refusé l’ID de cet appareil.",
   "deviceIdNotSent": "L’abonnement exige un ID d’appareil. Activez « Envoyer l’ID de l’appareil » ou ajoutez un en-tête x-hwid.",
-  "intelligentSelectedRussian": "Sélection intelligente (applis russes)"
+  "intelligentSelectedRussian": "Sélection intelligente (applis russes)",
+  "addedRulesImportReplaceTip": "L’import remplace les règles ajoutées actuelles. Les règles inchangées restent désactivées dans les profils où elles l’étaient.",
+  "addedRulesSkippedSubRules": "Règles SUB-RULE ignorées : {count}. Les règles ajoutées ne prennent pas en charge les sous-règles."
 }

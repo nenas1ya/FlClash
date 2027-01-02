@@ -1570,5 +1570,7 @@
   "deviceLimitReached": "订阅已达到设备数量上限。请在面板中移除旧设备或联系服务商。",
   "deviceIdUnsupported": "订阅拒绝了此设备 ID。",
   "deviceIdNotSent": "订阅需要设备 ID。请开启“发送设备 ID”或添加 x-hwid 请求头。",
-  "intelligentSelectedRussian": "智能选择（俄罗斯应用）"
+  "intelligentSelectedRussian": "智能选择（俄罗斯应用）",
+  "addedRulesImportReplaceTip": "导入会替换当前的附加规则。未变化的规则在已禁用它们的配置中保持禁用。",
+  "addedRulesSkippedSubRules": "已跳过 SUB-RULE 规则：{count}。附加规则不支持子规则。"
 }

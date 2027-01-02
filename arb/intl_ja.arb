@@ -1570,5 +1570,7 @@
   "deviceLimitReached": "サブスクリプションのデバイス数が上限に達しました。パネルで古いデバイスを削除するか、プロバイダーに連絡してください。",
   "deviceIdUnsupported": "サブスクリプションがこのデバイス ID を拒否しました。",
   "deviceIdNotSent": "サブスクリプションにはデバイス ID が必要です。「デバイス ID を送信」をオンにするか、x-hwid リクエストヘッダーを追加してください。",
-  "intelligentSelectedRussian": "スマート選択（ロシアのアプリ）"
+  "intelligentSelectedRussian": "スマート選択（ロシアのアプリ）",
+  "addedRulesImportReplaceTip": "インポートすると現在の追加ルールが置き換えられます。変更されないルールは、無効にしていたプロファイルでは無効のままです。",
+  "addedRulesSkippedSubRules": "SUB-RULE ルールをスキップしました：{count}。追加ルールはサブルールに対応していません。"
 }
