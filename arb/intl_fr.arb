@@ -1577,5 +1577,6 @@
   "groupFailedProxies": "{count} hors ligne",
   "tree": "Arbre",
   "selectedNode": "Nœud sélectionné",
-  "checkIpQuality": "Vérifier la qualité IP"
+  "checkIpQuality": "Vérifier la qualité IP",
+  "serviceDashboardCount": "Services sur le tableau de bord"
 }

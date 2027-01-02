@@ -346,6 +346,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(EditorFontSize.standard) EditorFontSize editorFontSize,
     @Default([]) List<String> serviceOrder,
     @Default([]) List<String> disabledServices,
+    int? serviceDashboardCount,
     @Default({}) Map<String, Map<String, double>> tableColumnWidths,
     @Default(UsagePeriod.day) UsagePeriod usagePeriod,
     @Default(RequestsViewProps()) RequestsViewProps requestsView,

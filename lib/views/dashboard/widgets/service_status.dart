@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/providers/service_status.dart';
@@ -12,6 +14,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'card.dart';
 import 'service_status_badge.dart';
 import 'service_status_sheet.dart';
+
+int serviceDashboardTargetCount({
+  required int? configuredCount,
+  required int maxCount,
+  required bool mobile,
+  required int columns,
+}) {
+  if (configuredCount != null && configuredCount > 0) {
+    return configuredCount.clamp(1, maxCount);
+  }
+  return (mobile ? 1 : 2) * columns;
+}
+
+double desktopServiceRowHeight({
+  required double baseHeight,
+  required DashboardDensity density,
+  required double scale,
+  required int serviceCount,
+  required int columns,
+}) {
+  final rows = max(1, (serviceCount / columns).ceil());
+  if (rows <= 2) {
+    return baseHeight;
+  }
+  final cellHeight = (density.isCompact ? 40 : 46) * scale;
+  final gap = density.isCompact ? 6 : 8;
+  return baseHeight + (rows - 2) * (cellHeight + gap);
+}
 
 class ServiceStatusCard extends ConsumerStatefulWidget {
   const ServiceStatusCard({super.key, this.columns = 2});
@@ -69,13 +99,17 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
     final density = DashboardDensityScope.of(context);
     final mobile = !density.isDesktop;
     final appLocalizations = context.appLocalizations;
-    // At most four: what the Core checks at once (serviceCheckConcurrency).
-    final shownCount = (mobile ? 1 : 2) * widget.columns;
     final stacked = widget.columns == 1;
-    final shown = ref
-        .watch(enabledServiceTargetsProvider)
-        .take(shownCount)
-        .toList();
+    final enabled = ref.watch(enabledServiceTargetsProvider);
+    final shownCount = serviceDashboardTargetCount(
+      configuredCount: ref.watch(
+        appSettingProvider.select((s) => s.serviceDashboardCount),
+      ),
+      maxCount: ref.watch(serviceTargetsProvider).length,
+      mobile: mobile,
+      columns: widget.columns,
+    );
+    final shown = enabled.take(shownCount).toList();
     _syncShown(shown.toSet(), shownCount);
     final state = ref.watch(serviceStatusProvider);
     final services = [
@@ -143,8 +177,23 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
                 ),
             ],
           ),
-          if (mobile) const SizedBox(height: 12) else const Spacer(),
-          grid,
+          if (mobile) ...[
+            const SizedBox(height: 12),
+            grid,
+          ] else
+            Expanded(
+              child: LayoutBuilder(
+                builder: (_, constraints) {
+                  final rows = (services.length / widget.columns).ceil();
+                  final content =
+                      rows * grid.cellHeight + (rows - 1) * grid.gap;
+                  if (rows > 2 && content > constraints.maxHeight) {
+                    return SingleChildScrollView(child: grid);
+                  }
+                  return Align(alignment: Alignment.bottomCenter, child: grid);
+                },
+              ),
+            ),
         ],
       ),
     );

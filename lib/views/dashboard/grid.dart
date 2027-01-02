@@ -10,7 +10,8 @@ import 'widgets/widgets.dart';
 
 // Narrower columns leave a pair of service cells too tight for a status, so
 // the card stacks them in one.
-const _servicePairColumnMin = 290.0;
+int serviceColumns(double width, double scale) =>
+    width >= 290.0 * scale ? 2 : 1;
 
 extension DashboardWidgetGrid on DashboardWidget {
   bool get fillsRow => switch (this) {
@@ -20,6 +21,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.vpnButton ||
     DashboardWidget.networkTakeover => true,
     DashboardWidget.serviceStatus ||
+    DashboardWidget.selectedNode ||
     DashboardWidget.profiles ||
     DashboardWidget.proxyGroups ||
     DashboardWidget.connectionStats ||
@@ -35,6 +37,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.vpnButton ||
     DashboardWidget.networkTakeover => heights.control,
     DashboardWidget.serviceStatus ||
+    DashboardWidget.selectedNode ||
     DashboardWidget.profiles ||
     DashboardWidget.intranetIp ||
     DashboardWidget.memoryInfo ||
@@ -50,6 +53,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.networkTakeover => false,
     DashboardWidget.currentOutbound ||
     DashboardWidget.serviceStatus ||
+    DashboardWidget.selectedNode ||
     DashboardWidget.profiles ||
     DashboardWidget.proxyGroups ||
     DashboardWidget.connectionStats ||
@@ -86,11 +90,10 @@ extension DashboardWidgetGrid on DashboardWidget {
       DashboardWidget.serviceStatus => WidthBuilder(
         builder: (context, width) {
           final scale = DashboardDensityScope.scaleOf(context);
-          return ServiceStatusCard(
-            columns: width >= _servicePairColumnMin * scale ? 2 : 1,
-          );
+          return ServiceStatusCard(columns: serviceColumns(width, scale));
         },
       ),
+      DashboardWidget.selectedNode => const SelectedNodeCard(),
       DashboardWidget.profiles => const ProfilesCard(),
       DashboardWidget.proxyGroups => const ProxyGroupsSummaryCard(),
       DashboardWidget.connectionStats => const ConnectionStatsCard(),

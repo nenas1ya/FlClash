@@ -1577,5 +1577,6 @@
   "groupFailedProxies": "{count} 个不可用",
   "tree": "树形",
   "selectedNode": "当前节点",
-  "checkIpQuality": "检测 IP 质量"
+  "checkIpQuality": "检测 IP 质量",
+  "serviceDashboardCount": "仪表盘服务数量"
 }

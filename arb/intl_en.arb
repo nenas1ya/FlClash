@@ -1782,5 +1782,6 @@
   "groupFailedProxies": "{count} down",
   "tree": "Tree",
   "selectedNode": "Selected node",
-  "checkIpQuality": "Check IP quality"
+  "checkIpQuality": "Check IP quality",
+  "serviceDashboardCount": "Dashboard services"
 }

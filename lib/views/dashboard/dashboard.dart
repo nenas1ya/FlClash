@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/service_status.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -294,6 +295,24 @@ class _DesktopDashboard extends ConsumerWidget {
     final slots = ref.watch(
       appSettingProvider.select((state) => state.dashboardSlots),
     );
+    final serviceCount = ref.watch(
+      appSettingProvider.select((s) => s.serviceDashboardCount),
+    );
+    final middleHeight =
+        slots.contains(DashboardWidget.serviceStatus) &&
+            serviceCount != null &&
+            serviceCount > 0
+        ? desktopServiceRowHeight(
+            baseHeight: heights.middle,
+            density: density,
+            scale: scale,
+            serviceCount: math.min(
+              serviceCount,
+              ref.watch(enabledServiceTargetsProvider).length,
+            ),
+            columns: 2,
+          )
+        : heights.middle;
     final base = _desktopPaddingOf(context);
     final tablesHeight = connectionsTableMinHeight(density, scale);
     return LayoutBuilder(
@@ -334,7 +353,7 @@ class _DesktopDashboard extends ConsumerWidget {
           (2, ProxyGroupsSummaryCard()),
         ]);
         final cellsTop = padding.top + heights.top + heights.control + gap * 2;
-        final rowsHeight = cellsTop + heights.middle + gap + padding.bottom;
+        final rowsHeight = cellsTop + middleHeight + gap + padding.bottom;
         final tablesFit = constraints.maxHeight >= rowsHeight + tablesHeight;
         final fills = constraints.maxHeight >= rowsHeight + heights.summary;
         return SingleChildScrollView(
@@ -355,7 +374,7 @@ class _DesktopDashboard extends ConsumerWidget {
                         row([(2, const OutboundModeBar()), ...switches]),
                       ),
                       SizedBox(
-                        height: heights.middle,
+                        height: middleHeight,
                         child: AbsorbPointer(
                           absorbing: editing,
                           child: row([

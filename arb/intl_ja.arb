@@ -1577,5 +1577,6 @@
   "groupFailedProxies": "{count} 件応答なし",
   "tree": "ツリー",
   "selectedNode": "選択中のノード",
-  "checkIpQuality": "IP品質を確認"
+  "checkIpQuality": "IP品質を確認",
+  "serviceDashboardCount": "ダッシュボードのサービス数"
 }

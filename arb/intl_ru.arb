@@ -1577,5 +1577,6 @@
   "groupFailedProxies": "{count} недоступно",
   "tree": "Дерево",
   "selectedNode": "Выбранная нода",
-  "checkIpQuality": "Проверить качество IP"
+  "checkIpQuality": "Проверить качество IP",
+  "serviceDashboardCount": "Сервисов на главной"
 }

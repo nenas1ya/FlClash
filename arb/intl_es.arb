@@ -1577,5 +1577,6 @@
   "groupFailedProxies": "{count} caídos",
   "tree": "Árbol",
   "selectedNode": "Nodo seleccionado",
-  "checkIpQuality": "Comprobar calidad de IP"
+  "checkIpQuality": "Comprobar calidad de IP",
+  "serviceDashboardCount": "Servicios en el panel"
 }

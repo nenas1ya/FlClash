@@ -82,7 +82,14 @@ class ServiceManageView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final targets = ref.watch(serviceTargetsProvider);
     final enabled = ref.watch(enabledServiceTargetsProvider);
+    final configuredCount = ref.watch(
+      appSettingProvider.select((state) => state.serviceDashboardCount),
+    );
     final settings = ref.read(appSettingProvider.notifier);
+    final localizations = context.appLocalizations;
+    final selectedCount = configuredCount != null && configuredCount > 0
+        ? configuredCount.clamp(1, targets.length)
+        : null;
 
     void reorder(int oldIndex, int newIndex) {
       settings.update(
@@ -131,6 +138,28 @@ class ServiceManageView extends ConsumerWidget {
         slivers: [
           SliverToBoxAdapter(
             child: SizedBox(height: context.contentTopPadding),
+          ),
+          SliverPadding(
+            padding: context.listInsets.page(bottom: 12),
+            sliver: SliverToBoxAdapter(
+              child: ItemPositionProvider(
+                position: ItemPosition.startAndEnd,
+                child: ListItem<int?>.options(
+                  title: Text(localizations.serviceDashboardCount),
+                  options: [
+                    null,
+                    for (var count = 1; count <= targets.length; count++) count,
+                  ],
+                  sectionStarts: const {1},
+                  value: selectedCount,
+                  textBuilder: (value) =>
+                      value == null ? localizations.auto : '$value',
+                  onChanged: (value) => settings.update(
+                    (state) => state.copyWith(serviceDashboardCount: value),
+                  ),
+                ),
+              ),
+            ),
           ),
           SliverPrismReorderableList(
             itemBuilder: (_, index) => itemAt(index),
