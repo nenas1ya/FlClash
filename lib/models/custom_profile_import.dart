@@ -56,6 +56,7 @@ final class CustomImportException implements Exception {
 /// can repeat the UI isolate's.
 typedef CustomProfileImport = ({
   List<ImportedProvider> proxyProviders,
+  Map<String, Map<String, String>> providerHeaders,
   List<ImportedProvider> ruleProviders,
   List<Map<String, dynamic>> proxies,
   List<ProxyGroup> proxyGroups,
@@ -197,6 +198,11 @@ CustomProfileImport readCustomProfileImport(
   options.removeWhere((name, _) => !used.contains(name));
   return (
     proxyProviders: proxyProviders.added,
+    providerHeaders: _providerHeaders(
+      declared,
+      names: proxyProviders.names,
+      added: {for (final p in proxyProviders.added) p.label},
+    ),
     ruleProviders: ruleProviders.added,
     proxies: proxies.added,
     proxyGroups: imported,
@@ -207,6 +213,42 @@ CustomProfileImport readCustomProfileImport(
 }
 
 List<Object?> _listOf(Object? value) => value is List ? value : const [];
+
+/// A header mihomo lists several values for is sent as one, comma-joined;
+/// one the client cannot send is left out, as the header editor would.
+Map<String, Map<String, String>> _providerHeaders(
+  Object? section, {
+  required Map<String, String> names,
+  required Set<String> added,
+}) {
+  final result = <String, Map<String, String>>{};
+  for (final MapEntry(:key, :value) in (_mapOf(section) ?? const {}).entries) {
+    final label = names[key];
+    final provider = _mapOf(value);
+    final header = _mapOf(provider?['header']);
+    if (label == null ||
+        !added.contains(label) ||
+        provider?['type'] != 'http' ||
+        header == null) {
+      continue;
+    }
+    final headers = {
+      for (final MapEntry(:key, :value) in header.entries)
+        if (switch (value) {
+              List() => value.join(', '),
+              null => null,
+              _ => value.toString(),
+            }
+            case final text?
+            when isHeaderName(key.trim()) && isHeaderValue(text.trim()))
+          key.trim(): text.trim(),
+    };
+    if (headers.isNotEmpty) {
+      result.putIfAbsent(label, () => headers);
+    }
+  }
+  return result;
+}
 
 Map<String, Object?>? _mapOf(Object? value) =>
     value is Map ? Map<String, Object?>.from(value) : null;

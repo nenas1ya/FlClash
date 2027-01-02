@@ -339,10 +339,10 @@ class ProfilesAction extends _$ProfilesAction {
 
     for (final (:label, :url, :ageSecretKey, :content)
         in config.proxyProviders) {
-      final profile = Profile.normal(
-        label: label,
-        url: url,
-      ).copyWith(ageSecretKey: ageSecretKey);
+      final profile = Profile.normal(label: label, url: url).copyWith(
+        ageSecretKey: ageSecretKey,
+        headers: config.providerHeaders[label] ?? const {},
+      );
       if (url.isEmpty) {
         create(
           () async => profiles.put(

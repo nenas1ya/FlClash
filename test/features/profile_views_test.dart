@@ -117,6 +117,7 @@ class _ImportAction extends ProfilesAction {
     Uint8List bytes,
   ) async => (
     proxyProviders: const <ImportedProvider>[],
+    providerHeaders: const <String, Map<String, String>>{},
     ruleProviders: const <ImportedProvider>[],
     proxies: const <Map<String, dynamic>>[],
     proxyGroups: const <ProxyGroup>[],
