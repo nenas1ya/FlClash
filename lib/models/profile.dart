@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/device_identity.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -11,10 +12,8 @@ part 'generated/profile.freezed.dart';
 part 'generated/profile.g.dart';
 
 /// Why the config at the path cannot be used, or null.
-typedef ValidateConfig = Future<String?> Function(
-  String path,
-  String ageSecretKey,
-);
+typedef ValidateConfig =
+    Future<String?> Function(String path, String ageSecretKey);
 
 @freezed
 abstract class SubscriptionInfo with _$SubscriptionInfo {
@@ -73,6 +72,7 @@ abstract class Profile with _$Profile {
     @Default('') String url,
     @Default('') String ageSecretKey,
     @Default({}) Map<String, String> headers,
+    @Default(true) bool sendDeviceHeaders,
     DateTime? lastUpdateDate,
     required Duration autoUpdateDuration,
     SubscriptionInfo? subscriptionInfo,
@@ -162,8 +162,10 @@ extension ProfileExtension on Profile {
       File(await appPath.getProfilePath(id.toString()));
 
   /// Downloads a subscription that is being created.
-  Future<Profile> update({required ValidateConfig validate}) async =>
-      (await _update(validate, null))!;
+  Future<Profile> update({
+    required ValidateConfig validate,
+    DeviceHeaders? deviceHeaders,
+  }) async => (await _update(validate, null, deviceHeaders))!;
 
   /// Downloads a subscription that already has a row. Null, with the file
   /// left alone, when [accept] turns the download down.
@@ -174,9 +176,24 @@ extension ProfileExtension on Profile {
 
   Future<Profile?> _update(
     ValidateConfig validate,
-    bool Function()? accept,
-  ) async {
-    final response = await request.getFileResponseForUrl(url, headers: headers);
+    bool Function()? accept, [
+    DeviceHeaders? deviceHeaders,
+  ]) async {
+    final device = sendDeviceHeaders
+        ? await (deviceHeaders ?? deviceIdentity.headers)()
+        : const <String, String>{};
+    final sent = subscriptionRequestHeaders(device: device, custom: headers);
+    final response = await request.getFileResponseForUrl(url, headers: sent);
+    final rejection = deviceRejectionOf(response.headers.firstValue);
+    if (rejection != null) {
+      throw MessageException(
+        deviceRejectionMessage(
+          rejection,
+          hwidSent: sent.keys.any((key) => key.toLowerCase() == hwidHeader),
+          announce: decodeAnnounce(response.headers.firstValue(announceHeader)),
+        ),
+      );
+    }
     final disposition = response.headers.firstValue('content-disposition');
     final userinfo = response.headers.firstValue('subscription-userinfo');
     return copyWith(

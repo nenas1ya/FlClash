@@ -1021,6 +1021,10 @@ void main() {
       "VALUES (1, 'url', 'Sub', 'https://example.com/sub', 'standard', 0, 1, "
       "'{}', '[]')",
     );
+    raw.execute(
+      'UPDATE profiles SET headers = ?, send_device_headers = 0, selected_map = ? WHERE id = 1',
+      ['{"User-Agent":"test-agent"}', '{"Spotify":"EG"}'],
+    );
     raw.execute('PRAGMA user_version = 26');
 
     final database = await openAndMigrate();
@@ -1028,6 +1032,9 @@ void main() {
     expect(_userVersion(raw), 27);
     final profile = (await database.profilesDao.query().get()).single;
     expect(profile.trustInbounds, isFalse);
+    expect(profile.sendDeviceHeaders, isFalse);
+    expect(profile.headers, {'User-Agent': 'test-agent'});
+    expect(profile.selectedMap, {'Spotify': 'EG'});
 
     await database.profilesDao.putAll([
       profile.copyWith(trustInbounds: true).toCompanion(),
@@ -1197,6 +1204,26 @@ void main() {
     );
   });
 
+  test('opening adds send_device_headers, on for existing profiles', () async {
+    raw.execute('ALTER TABLE profiles DROP COLUMN send_device_headers');
+    raw.execute(
+      'INSERT INTO profiles (id, type, label, url, extend_type, '
+      'auto_update_duration_millis, auto_update, selected_map, unfold_set) '
+      "VALUES (3, 'url', 'Sub', 'https://example.com/sub', 'standard', 0, 0, "
+      "'{}', '[]')",
+    );
+    expect(_columnsOf(raw, 'profiles'), isNot(contains('send_device_headers')));
+
+    final database = await openAndMigrate();
+
+    expect(_columnsOf(raw, 'profiles'), contains('send_device_headers'));
+    expect(_userVersion(raw), database.schemaVersion);
+    expect(
+      (await database.profilesDao.query().get()).single.sendDeviceHeaders,
+      isTrue,
+    );
+  });
+
   test(
     'a v17 user_version with definition already present still opens',
     () async {
@@ -1252,7 +1279,7 @@ void main() {
     final database = await openAndMigrate();
 
     expect(_columnsOf(raw, 'profiles'), contains('headers'));
-    expect(_userVersion(raw), 26);
+    expect(_userVersion(raw), database.schemaVersion);
     expect((await database.profilesDao.query().get()).single.headers, isEmpty);
   });
 
@@ -1267,7 +1294,7 @@ void main() {
 
       expect(_hasTable(raw, 'mitm_modules'), isTrue);
       expect(_columnsOf(raw, 'mitm_modules'), contains('accepted'));
-      expect(_userVersion(raw), 26);
+      expect(_userVersion(raw), database.schemaVersion);
       expect(await database.mitmModulesDao.query().get(), isEmpty);
     });
   }

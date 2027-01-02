@@ -1565,5 +1565,9 @@
   "mitmNoCertificateTip": "HTTPS の復号には、FlClash がこの端末で生成するルート証明書が必要です。",
   "generate": "生成",
   "mitmTrustNotGenerated": "未生成",
-  "invalidCharactersTip": "{label}に使用できない文字が含まれています"
+  "invalidCharactersTip": "{label}に使用できない文字が含まれています",
+  "sendDeviceHeaders": "デバイス ID (HWID) を送信",
+  "deviceLimitReached": "サブスクリプションのデバイス数が上限に達しました。パネルで古いデバイスを削除するか、プロバイダーに連絡してください。",
+  "deviceIdUnsupported": "サブスクリプションがこのデバイス ID を拒否しました。",
+  "deviceIdNotSent": "サブスクリプションにはデバイス ID が必要です。「デバイス ID を送信」をオンにするか、x-hwid リクエストヘッダーを追加してください。"
 }

@@ -55,11 +55,27 @@ void main() {
 
   group('Profile factories', () {
     test('JSON without headers reads as sending none', () {
-      final json = jsonDecode(
-        jsonEncode(Profile.normal(url: 'https://example.com')),
-      ) as Map<String, Object?>..remove('headers');
+      final json =
+          jsonDecode(jsonEncode(Profile.normal(url: 'https://example.com')))
+                as Map<String, Object?>
+            ..remove('headers');
 
       expect(Profile.fromJson(json).headers, isEmpty);
+    });
+
+    test('JSON without the device switch reads as sending them', () {
+      final json =
+          jsonDecode(
+                  jsonEncode(
+                    Profile.normal(
+                      url: 'https://example.com',
+                    ).copyWith(sendDeviceHeaders: false),
+                  ),
+                )
+                as Map<String, Object?>
+            ..remove('sendDeviceHeaders');
+
+      expect(Profile.fromJson(json).sendDeviceHeaders, isTrue);
     });
 
     test('normal takes its type from whether it has a url', () {

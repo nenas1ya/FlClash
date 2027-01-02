@@ -191,8 +191,9 @@ void main() {
       tester,
     ) async {
       final mocks = coreMocks();
-      when(() => mocks.api.checkFile())
-          .thenAnswer((_) async => const ProfilePreview());
+      when(
+        () => mocks.api.checkFile(),
+      ).thenAnswer((_) async => const ProfilePreview());
       await pumpEditProfile(
         tester,
         profile: profile,
@@ -293,8 +294,9 @@ void main() {
       addTearDown(() => FilePickerPlatform.instance = picker);
       FilePickerPlatform.instance = _Picker();
       final mocks = coreMocks();
-      when(() => mocks.api.checkFile())
-          .thenAnswer((_) async => const ProfilePreview());
+      when(
+        () => mocks.api.checkFile(),
+      ).thenAnswer((_) async => const ProfilePreview());
       // Made where the real clock runs, or completing them waits on a pump.
       late final Completer<void> arrived;
       late final Completer<void> release;
@@ -446,7 +448,7 @@ void main() {
     await tester.enterText(interval, '');
     await tester.tap(
       find.descendant(
-        of: find.widgetWithText(FormRow, 'Auto update'),
+        of: find.widgetWithText(FormRow, currentAppLocalizations.autoUpdate),
         matching: find.byType(Switch),
       ),
     );
@@ -458,6 +460,24 @@ void main() {
     final saved = globalState.container.read(profilesProvider).single;
     expect(saved.autoUpdate, isFalse);
     expect(saved.autoUpdateDuration, profile.autoUpdateDuration);
+  });
+
+  testWidgets('the device ID switch turns off from its row', (tester) async {
+    await pumpEditProfile(tester, profile: _urlProfile());
+    final deviceSwitch = find.descendant(
+      of: find.widgetWithText(
+        FormRow,
+        currentAppLocalizations.sendDeviceHeaders,
+      ),
+      matching: find.byType(Switch),
+    );
+    expect(tester.widget<Switch>(deviceSwitch).value, isTrue);
+
+    await tester.tap(deviceSwitch);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.widget<Switch>(deviceSwitch).value, isFalse);
   });
 
   testWidgets('only a url profile lists its request headers', (tester) async {

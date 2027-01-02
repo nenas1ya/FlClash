@@ -148,8 +148,9 @@ class Database extends _$Database {
 
     controller = StreamController<T>(
       onListen: () {
-        updates = tableUpdates(TableUpdateQuery.onAllTables(tables))
-            .listen((_) => unawaited(fetch()));
+        updates = tableUpdates(
+          TableUpdateQuery.onAllTables(tables),
+        ).listen((_) => unawaited(fetch()));
         unawaited(fetch());
       },
       onCancel: () async {
@@ -253,7 +254,9 @@ class Database extends _$Database {
       }),
       beforeOpen: (_) async {
         await customStatement('PRAGMA foreign_keys = ON');
-        await _addColumnIfMissing(createMigrator(), profiles, profiles.headers);
+        final m = createMigrator();
+        await _addColumnIfMissing(m, profiles, profiles.headers);
+        await _addColumnIfMissing(m, profiles, profiles.sendDeviceHeaders);
       },
     );
   }
@@ -608,9 +611,9 @@ class Database extends _$Database {
               ]))
               .map((item) => item.toRule())
               .get(),
-      disabledRules: await select(disabledRules)
-          .map((item) => item.toDisabledRule())
-          .get(),
+      disabledRules: await select(
+        disabledRules,
+      ).map((item) => item.toDisabledRule()).get(),
       proxyGroups:
           await (select(proxyGroups)..orderBy([
                 (t) =>
