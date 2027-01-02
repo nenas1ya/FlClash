@@ -29,11 +29,17 @@ jobs:
           fetch-depth: 0
 
       - id: toolchain
-        run: echo "flutter=$(yq '.env.FLUTTER_VERSION' .github/workflows/build.yaml)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "flutter=$(yq '.env.FLUTTER_VERSION' .github/workflows/build.yaml)" >> "$GITHUB_OUTPUT"
+          if [ -f concord/Cargo.toml ]; then
+            echo "workspace=plugins/native/rust" >> "$GITHUB_OUTPUT"
+          else
+            echo "workspace=plugins/rust_api/rust" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: plugins/rust_api/rust
+          workspaces: ${{ steps.toolchain.outputs.workspace }}
           cache-directories: .dart_tool/hooks_runner
 
       - uses: subosito/flutter-action@v2
@@ -53,7 +59,7 @@ jobs:
         env:
           BRANCH: ${{ inputs.branch }}
         run: |
-          dart run build_runner build --delete-conflicting-outputs
+          dart run build_runner build
           flutter gen-l10n
           dart format lib test
           if [ -n "$(git status --porcelain -- lib test arb)" ]; then
@@ -70,7 +76,7 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Skip the Go core build hook
+      - name: Skip the Core build hook
         run: yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
 
       - name: Run tests
@@ -89,14 +95,26 @@ jobs:
           submodules: recursive
 
       - id: toolchain
-        run: echo "go=$(yq '.env.GO_VERSION' .github/workflows/build.yaml)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "go=$(yq '.env.GO_VERSION' .github/workflows/build.yaml)" >> "$GITHUB_OUTPUT"
+          if [ -f concord/Cargo.toml ]; then
+            echo "concord=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ steps.toolchain.outputs.go }}
-          cache-dependency-path: core/go.sum
+          cache-dependency-path: |
+            core/go.sum
+            concord/crates/tsnet/go/go.sum
+
+      - name: Concord tests
+        if: steps.toolchain.outputs.concord == 'true'
+        working-directory: concord
+        run: cargo test --locked -p concord-config -p concord-group
 
       - name: Go core
+        if: steps.toolchain.outputs.concord != 'true'
         working-directory: core
         env:
           CGO_ENABLED: 0
