@@ -4,41 +4,9 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/widgets/service_labels.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
-String _statusLabel(BuildContext context, ServiceProbeStatus status) {
-  final localizations = context.appLocalizations;
-  return switch (status) {
-    ServiceProbeStatus.available => localizations.serviceAvailable,
-    ServiceProbeStatus.restricted => localizations.serviceRestricted,
-    ServiceProbeStatus.unavailable => localizations.serviceUnavailable,
-    ServiceProbeStatus.disallowedIsp => localizations.serviceDisallowedIsp,
-    ServiceProbeStatus.blocked => localizations.serviceBlocked,
-    ServiceProbeStatus.unsupportedRegion =>
-      localizations.serviceUnsupportedRegion,
-    ServiceProbeStatus.originalsOnly => localizations.serviceOriginalsOnly,
-    ServiceProbeStatus.comingSoon => localizations.serviceComingSoon,
-    ServiceProbeStatus.timeout => localizations.timeout,
-    ServiceProbeStatus.failed => localizations.serviceFailed,
-  };
-}
-
-Color _statusColor(BuildContext context, ServiceProbeStatus status) {
-  final colorScheme = context.colorScheme;
-  return switch (status) {
-    ServiceProbeStatus.available => colorScheme.success,
-    ServiceProbeStatus.restricted ||
-    ServiceProbeStatus.disallowedIsp ||
-    ServiceProbeStatus.blocked ||
-    ServiceProbeStatus.unsupportedRegion ||
-    ServiceProbeStatus.originalsOnly ||
-    ServiceProbeStatus.comingSoon => colorScheme.warning,
-    ServiceProbeStatus.unavailable ||
-    ServiceProbeStatus.timeout ||
-    ServiceProbeStatus.failed => colorScheme.error,
-  };
-}
 
 (String, Color) _statusOf(
   BuildContext context,
@@ -52,13 +20,13 @@ Color _statusColor(BuildContext context, ServiceProbeStatus status) {
   }
   if (check != null) {
     return (
-      _statusLabel(context, check.status),
-      _statusColor(context, check.status),
+      serviceStatusLabel(context, check.status),
+      serviceStatusColor(context, check.status),
     );
   }
   if (phase == ProbePhase.failed) {
     return (
-      _statusLabel(context, ServiceProbeStatus.failed),
+      serviceStatusLabel(context, ServiceProbeStatus.failed),
       context.colorScheme.error,
     );
   }
@@ -85,18 +53,18 @@ class ServiceStatusEntry {
     ServiceCheck(status: ServiceProbeStatus.available, :final delay) => (
       delay != null
           ? '$delay ms'
-          : _statusLabel(context, ServiceProbeStatus.available),
+          : serviceStatusLabel(context, ServiceProbeStatus.available),
       context.colorScheme.onSurfaceVariant,
     ),
     final ServiceCheck check => (
-      _statusLabel(context, check.status),
-      _statusColor(context, check.status),
+      serviceStatusLabel(context, check.status),
+      serviceStatusColor(context, check.status),
     ),
     null => _statusOf(context, null, phase),
   };
 
   Color? dotOf(BuildContext context) => switch (check) {
-    final check? => _statusColor(context, check.status),
+    final check? => serviceStatusColor(context, check.status),
     null when phase == ProbePhase.failed => context.colorScheme.error,
     null => null,
   };

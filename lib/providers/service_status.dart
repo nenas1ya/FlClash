@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/task_pool.dart';
 import 'package:fl_clash/common/mixin.dart';
 import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/models/models.dart';
@@ -15,7 +16,55 @@ part 'generated/service_status.g.dart';
 class ServiceStatus extends _$ServiceStatus
     with RoutedProbe<ServiceTarget, ServiceCheck> {
   @override
-  RoutedProbeState<ServiceTarget, ServiceCheck> build() => buildProbe();
+  RoutedProbeState<ServiceTarget, ServiceCheck> build() {
+    // A new route supersedes probes still running on the previous one.
+    ref.listen(
+      routeTrackerProvider.select(
+        (s) => (s.hostEpoch, s.coreEpoch, s.routeVersion, s.picks, s.proxied),
+      ),
+      (_, _) {
+        _services.clear();
+      },
+    );
+    return buildProbe();
+  }
+
+  // Concord cancels the previous check by service, even on another node.
+  final _services = <ServiceTarget, TaskPool>{};
+  final _nodes = TaskPool(3);
+
+  Future<ServiceCheck?> checkNode(
+    String name,
+    String id, {
+    required bool Function() active,
+  }) => _nodes.run(() async {
+    final target = ServiceTarget.byId(id);
+    if (target == null || !active() || !ref.mounted) return null;
+    return _check(target, name, active: active);
+  });
+
+  Future<ServiceCheck?> _check(
+    ServiceTarget target,
+    String proxy, {
+    bool Function()? active,
+  }) {
+    final queue = _services.putIfAbsent(target, () => TaskPool(1));
+    return queue.run(() async {
+      if (!ref.mounted ||
+          _services[target] != queue ||
+          (active != null &&
+              (!active() ||
+                  !ref.read(enabledServiceTargetsProvider).contains(target)))) {
+        return null;
+      }
+      final results = await checkServices(
+        ref.read(coreHandlerProvider),
+        proxyName: proxy,
+        targets: [target],
+      );
+      return results[target];
+    });
+  }
 
   @override
   bool get recheckFailures => true;
@@ -30,12 +79,10 @@ class ServiceStatus extends _$ServiceStatus
     ServiceTarget target,
     RouteState route,
   ) async {
-    final checks = await checkServices(
-      ref.read(coreHandlerProvider),
-      proxyName: route.proxied ? '' : directOutbound,
-      targets: [target],
+    final check = await _check(
+      target,
+      route.proxied ? routedOutbound : directOutbound,
     );
-    final check = checks[target];
     return {
       if (check != null)
         target: ProbeAnswer(

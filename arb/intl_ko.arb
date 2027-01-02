@@ -1578,5 +1578,8 @@
   "tree": "트리",
   "selectedNode": "선택된 노드",
   "checkIpQuality": "IP 품질 확인",
-  "serviceDashboardCount": "대시보드 서비스 수"
+  "serviceDashboardCount": "대시보드 서비스 수",
+  "serviceQuickCheck": "노드 최대 3개 확인",
+  "serviceCheckNodes": "모든 노드 확인",
+  "serviceRegionMismatch": "다른 지역"
 }

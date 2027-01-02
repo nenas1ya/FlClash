@@ -12,6 +12,8 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fl_clash/providers/proxy_service_check.dart';
 
 void selectGroupProxy(
   WidgetRef ref, {
@@ -240,6 +242,7 @@ class ProxyCard extends ConsumerWidget {
                   spacing: 4,
                   children: [
                     Expanded(child: proxyNameText),
+                    _ProxyServiceFailures(proxyName: proxy.name),
                     if (pinned)
                       SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
                     else if (inUse)
@@ -284,15 +287,15 @@ class _QualityDot extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final quality = ref.watch(ipQualityProvider(ip)).value;
-    if (quality == null) {
+    final level = quality?.level;
+    if (level == null) {
       return const SizedBox.shrink();
     }
-    final level = quality.level;
+
     final color =
         level.color(context) ?? context.colorScheme.onSurfaceVariant.opacity60;
     return HoverTooltip(
-      message:
-          '${context.appLocalizations.ipQualityShort} ${level.label(context)}',
+      message: '${context.appLocalizations.ipQuality} ${level.label(context)}',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => showIpQualitySheet(context, ip: ip),
@@ -478,6 +481,57 @@ class _DelayTextState extends ConsumerState<_DelayText> {
                   ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ProxyServiceFailures extends ConsumerWidget {
+  const _ProxyServiceFailures({required this.proxyName});
+
+  final String proxyName;
+  static const _maxIcons = 4;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final effectiveName = ref.watch(
+      realSelectedProxyStateProvider(
+        proxyName,
+      ).select((state) => state.proxyName),
+    );
+    final checks = ref.watch(
+      proxyServiceCheckProvider.select((state) => state.results[effectiveName]),
+    );
+    final failures = checks?.values
+        .where((result) => !result.available && result.target.icon != null)
+        .map((result) => result.target);
+    if (failures == null || failures.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final shown = failures.take(_maxIcons).toList();
+    final overflow = failures.length - shown.length;
+    final color = context.colorScheme.error;
+    return HoverTooltip(
+      message: failures.map((item) => item.label).join(', '),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 2,
+        children: [
+          for (final item in shown)
+            SvgPicture.asset(
+              'assets/images/services/${item.icon}.svg',
+              width: 12,
+              height: 12,
+              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+            ),
+          if (overflow > 0)
+            Text(
+              '+$overflow',
+              style: AppTextStyle.caption2
+                  .of(context, emphasized: true)
+                  .copyWith(color: color),
+            ),
+        ],
       ),
     );
   }

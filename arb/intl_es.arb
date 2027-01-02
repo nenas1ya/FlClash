@@ -1578,5 +1578,8 @@
   "tree": "Árbol",
   "selectedNode": "Nodo seleccionado",
   "checkIpQuality": "Comprobar calidad de IP",
-  "serviceDashboardCount": "Servicios en el panel"
+  "serviceDashboardCount": "Servicios en el panel",
+  "serviceQuickCheck": "Comprobar hasta tres nodos",
+  "serviceCheckNodes": "Comprobar todos los nodos",
+  "serviceRegionMismatch": "Región distinta"
 }

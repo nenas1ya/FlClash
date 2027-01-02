@@ -1783,5 +1783,8 @@
   "tree": "Tree",
   "selectedNode": "Selected node",
   "checkIpQuality": "Check IP quality",
-  "serviceDashboardCount": "Dashboard services"
+  "serviceDashboardCount": "Dashboard services",
+  "serviceQuickCheck": "Check up to three nodes",
+  "serviceCheckNodes": "Check all nodes",
+  "serviceRegionMismatch": "Different region"
 }

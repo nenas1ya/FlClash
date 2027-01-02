@@ -8,9 +8,11 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_clash/providers/proxy_service_check.dart';
 
 import 'card.dart';
 import 'common.dart';
+import 'service_checks.dart';
 import 'unfold.dart';
 
 const _headerInset = 10.0;
@@ -538,6 +540,11 @@ class ListHeader extends ConsumerWidget {
     final isDelayTesting = ref.watch(
       delayTestingGroupsProvider.select((state) => state.contains(groupName)),
     );
+    final isServiceChecking = ref.watch(
+      proxyServiceCheckProvider.select(
+        (state) => state.isCheckingGroup(groupName),
+      ),
+    );
     final colorScheme = context.colorScheme;
     final level = floating > 0
         ? SurfaceLevel.floatingOf(colorScheme)
@@ -571,6 +578,7 @@ class ListHeader extends ConsumerWidget {
               isExpand: isExpand,
               unfold: unfold,
               isDelayTesting: isDelayTesting,
+              isServiceChecking: isServiceChecking,
               groupType: group.type.name,
               onScrollToSelected: () => onScrollToSelected(group),
               onDelayTest: () {
@@ -578,6 +586,7 @@ class ListHeader extends ConsumerWidget {
                     .read(proxiesActionProvider.notifier)
                     .delayTestPageGroup(groupName);
               },
+              onServiceCheck: () => showGroupChecks(context, ref, groupName),
               onToggle: () {
                 onChange(groupName);
               },
@@ -786,18 +795,22 @@ class _GroupActions extends StatelessWidget {
     required this.isExpand,
     required this.unfold,
     required this.isDelayTesting,
+    required this.isServiceChecking,
     required this.groupType,
     required this.onScrollToSelected,
     required this.onDelayTest,
+    required this.onServiceCheck,
     required this.onToggle,
   });
 
   final bool isExpand;
   final Animation<double> unfold;
   final bool isDelayTesting;
+  final bool isServiceChecking;
   final String groupType;
   final VoidCallback onScrollToSelected;
   final VoidCallback onDelayTest;
+  final VoidCallback onServiceCheck;
   final VoidCallback onToggle;
 
   @override
@@ -822,6 +835,13 @@ class _GroupActions extends StatelessWidget {
                   icon: isDelayTesting
                       ? const ActivityIndicator(size: 24)
                       : const GlyphIcon(AppGlyphs.bolt),
+                ),
+                IconButton(
+                  tooltip: context.appLocalizations.serviceStatus,
+                  onPressed: onServiceCheck,
+                  icon: isServiceChecking
+                      ? const ActivityIndicator(size: 24)
+                      : const GlyphIcon(AppGlyphs.checkDouble),
                 ),
               ],
             )

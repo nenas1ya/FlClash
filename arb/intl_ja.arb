@@ -1578,5 +1578,8 @@
   "tree": "ツリー",
   "selectedNode": "選択中のノード",
   "checkIpQuality": "IP品質を確認",
-  "serviceDashboardCount": "ダッシュボードのサービス数"
+  "serviceDashboardCount": "ダッシュボードのサービス数",
+  "serviceQuickCheck": "最大3つのノードを確認",
+  "serviceCheckNodes": "全ノードを確認",
+  "serviceRegionMismatch": "地域が異なります"
 }

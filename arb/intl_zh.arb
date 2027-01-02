@@ -1578,5 +1578,8 @@
   "tree": "树形",
   "selectedNode": "当前节点",
   "checkIpQuality": "检测 IP 质量",
-  "serviceDashboardCount": "仪表盘服务数量"
+  "serviceDashboardCount": "仪表盘服务数量",
+  "serviceQuickCheck": "检查最多三个节点",
+  "serviceCheckNodes": "检查全部节点",
+  "serviceRegionMismatch": "地区不符"
 }

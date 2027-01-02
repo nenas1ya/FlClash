@@ -185,6 +185,13 @@ class RouteTracker extends _$RouteTracker {
     }
   }
 
+  // Riverpod forbids reads inside another provider's dispose callback.
+  void detachDeferred() {
+    scheduleMicrotask(() {
+      if (ref.mounted) detach();
+    });
+  }
+
   void detach() {
     if (_watchers == 0) {
       return;
