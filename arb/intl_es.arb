@@ -1569,5 +1569,6 @@
   "sendDeviceHeaders": "Enviar ID del dispositivo (HWID)",
   "deviceLimitReached": "La suscripción alcanzó su límite de dispositivos. Elimina un dispositivo antiguo en el panel o contacta a tu proveedor.",
   "deviceIdUnsupported": "La suscripción rechazó el ID de este dispositivo.",
-  "deviceIdNotSent": "La suscripción requiere un ID de dispositivo. Activa «Enviar ID del dispositivo» o añade un encabezado x-hwid."
+  "deviceIdNotSent": "La suscripción requiere un ID de dispositivo. Activa «Enviar ID del dispositivo» o añade un encabezado x-hwid.",
+  "intelligentSelectedRussian": "Selección inteligente (apps rusas)"
 }
